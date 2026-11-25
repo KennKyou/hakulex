@@ -214,6 +214,17 @@ function keepSelection(event: MouseEvent) {
 
 const backToEditor = () => active.value.focus()
 
+/*
+ * Some inserts move focus themselves, such as a new equation opening its editor. Taking it
+ * back would close that editor, which removes an equation left empty, so it stays put.
+ */
+function afterInsertMenu() {
+  const focused = document.activeElement
+  if (focused && focused !== document.body && !focused.closest('.hlx-fixed-toolbar-menu'))
+    return
+  backToEditor()
+}
+
 function turnInto(type: unknown) {
   active.value.update(() => $turnBlocksInto($selectionBlockKeys(), type as BlockType))
 }
@@ -385,7 +396,7 @@ function submitLink() {
           :style="theme.style"
           align="start"
           :side-offset="4"
-          @close-auto-focus.prevent="backToEditor"
+          @close-auto-focus.prevent="afterInsertMenu"
         >
           <DropdownMenuItem
             v-for="item in insertItems"
