@@ -2,6 +2,36 @@
 
 `@hakulex/*` 的 22 個套件一起發布，用同一個版本號，所以共用這一份紀錄。由新到舊。
 
+## 0.5.0 - 2026-12-08
+
+### 新增
+
+- **renderer**：讀者看得到的字（提示框的預設標題、圖表、圖庫、程式碼、投票、動態元件、Mermaid、影音、檔案、對話、註腳、標題錨點等），包括只有讀螢幕軟體會念的 `aria-label` 和 `title`，現在可以換語言。`RichRenderer` 新增三個 prop：
+  - `locale`：讀者的語言。內建 `zh-TW`、`zh-CN`、`en`、`ja`、`ko` 五個字典。其他 locale 先看語言部分（`en-US` 用 `en`）；中文依文字或地區分：`zh-Hant`、`zh-HK`、`zh-MO` 和只寫 `zh` 用繁中，`zh-Hans`、`zh-CN`、`zh-SG` 用簡中；都對不到就用繁中。不給時和以前一模一樣，是繁中。
+  - `messages`：只覆寫字典裡的幾個字，其餘照 `locale` 的字典。
+  - `timeZone`：有 `locale` 時，投票截止時間用 `Intl.DateTimeFormat(locale)` 顯示在這個時區，並標出時區，預設 `UTC`。伺服器和瀏覽器要給同一個值，hydration 才會一致。沒有 `locale` 時，截止時間照舊寫成 `2026-12-31 16:00 UTC`。
+- **renderer**：匯出型別 `RendererMessages`（字典的每一個字；含數字或名稱的是函式，例如 `pollTotal(votes)`、`chartSource(source)`、`mermaidError(reason)`，讓各語言自己決定語序）和 `RendererLocale`，以及內建字典 `RENDERER_MESSAGES`、`resolveRendererMessages(locale?, messages?)`（`RichRenderer` 用的同一套解析）、`rendererLocale(locale)`（locale 字串對到哪個內建字典）。網站可以用 `Partial<RendererMessages>` 檢查自己的覆寫。
+- **renderer**：`renderDocument(doc, options)` 的 `RenderOptions` 新增 `messages`，傳 `resolveRendererMessages(...)` 的結果；自訂的 renderer 從 `RenderContext.messages` 取得同一個字典。不給時是繁中。
+- **renderer**：有 `locale` 時，嵌入的 X 貼文依它決定 X 的介面語言；沒有時照舊讀 `<html lang>`。
+- **renderer**：`chatParticipantName`、`embedLabel`、`renderEmbed`、`normalizeFileName`、`renderFootnoteSection` 多了可省略的 `messages` 參數，`renderFootnoteRef` 多了 `messages` 欄位，圖表的 `layoutChart`、`renderChartSvg`、`chartLegend`、`pieSlices`、`chartHover` 也是；不給時都是繁中，所以編輯器照舊。`CALLOUT_LABELS` 和 `EMBED_LABELS` 仍是繁中。
+
+### 變更
+
+- **renderer**：`RenderContext` 多了必填的 `messages`。只有自己組 `RenderContext` 去呼叫 renderer 函式的程式要補上（例如 `messages: RENDERER_MESSAGES['zh-TW']`）；經由 `renderDocument` 和 `RichRenderer` 的不受影響。
+
+### 沒有翻譯的部分
+
+- 作者寫的內容（文字、圖表標題和來源的內容、投票選項等）照原樣顯示。hakulex 的提示框沒有讓作者自訂標題的欄位，標題一律是類型名稱，會跟著 `locale` 換。
+- 圖表 spec 驗證失敗時，錯誤卡片的標題（「無法顯示圖表」）會翻譯，但每一條問題的說明維持繁中：它們和編輯器共用，是寫給作者修正 spec 用的。
+- 編輯器裡給作者看的字，以及圖庫版面和填滿方式的選項名稱（只出現在編輯器的圖庫對話框），維持繁中。
+- 圖表的數字格式（千分位、小數）不跟著 `locale`。
+
+### 修正
+
+- **litexml**：圖表的 `spec` 是物件時（例如從資料庫讀出來、編輯器照原樣保存的圖表），寫出的 LiteXML 不再是空的 `<chart />`，而是把 spec 寫成 JSON。之前 AI 協作看不到這種圖表的內容，模型把它寫回來時，圖表會變成空的。讀回來的 `spec` 是 JSON 字串，`parseChartSource` 和編輯器本來就接受。
+- **litexml**：圖表、Excalidraw 和動態元件的內容裡有 `]]>` 時，寫出再讀回不再被截斷。物件和動態元件的 `props` 轉成 JSON 時，`]]>` 寫成 `]]\u003e`（讀回來的值相同）；字串裡有 `]]>` 時，不包 CDATA，改寫成跳脫後的文字。沒有 `]]>` 的內容，輸出和以前一樣。
+- **litexml**：`checkXml` 會回報 CDATA 外面的 `]]>`（XML 不允許，文字裡要寫成 `]]&gt;`）。CDATA 被內容裡的 `]]>` 提早結束時，留下的殘餘一定帶著它，所以模型寫出這種被截斷的 LiteXML 時，現在會被擋下來，不再被當成沒問題。
+
 ## 0.4.1 - 2026-11-25
 
 ### 修正
