@@ -1,5 +1,7 @@
+import type { RendererMessages } from '../messages/types'
 import type { ChartSpec } from './spec'
 import type { ChartLayout } from './svg'
+import { zhTW } from '../messages/zh-TW'
 import { formatChartValue } from './format'
 import { CHART_PALETTE_SIZE } from './spec'
 
@@ -58,7 +60,7 @@ export function sliceAt(layout: ChartLayout, x: number, y: number): number | nul
   return layout.slices.find(slice => angle >= slice.start && angle < slice.end)?.row ?? null
 }
 
-export function chartHover(spec: ChartSpec, layout: ChartLayout, index: number): ChartHover | null {
+export function chartHover(spec: ChartSpec, layout: ChartLayout, index: number, messages: RendererMessages = zhTW): ChartHover | null {
   const format = typeof spec.format === 'object' && spec.format !== null
     ? spec.format
     : {}
@@ -67,7 +69,7 @@ export function chartHover(spec: ChartSpec, layout: ChartLayout, index: number):
     if (!slice)
       return null
     const label = slice.row === -1
-      ? `${slice.label}（${slice.members} 項）`
+      ? messages.chartOthersCount(slice.label, slice.members)
       : slice.label
     const x = layout.pie!.cx
     return {

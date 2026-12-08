@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import type { ChartHover } from '../chart/hover'
+import { computed } from 'vue'
+import { useRendererLocale } from '../locale'
 
 defineProps<{ hover: ChartHover, width: number }>()
+const locale = useRendererLocale()
+const m = computed(() => locale().messages)
 </script>
 
 <template>
@@ -20,7 +24,7 @@ defineProps<{ hover: ChartHover, width: number }>()
       <span class="hlx-chart-tooltip-value">{{ row.value }}<template v-if="row.percent !== undefined"> · {{ row.percent }}%</template></span>
     </div>
     <div v-if="hover.total" class="hlx-chart-tooltip-row hlx-chart-tooltip-total">
-      <span class="hlx-chart-tooltip-label">總計</span>
+      <span class="hlx-chart-tooltip-label">{{ m.chartTotal }}</span>
       <span class="hlx-chart-tooltip-value">{{ hover.total }}</span>
     </div>
   </div>

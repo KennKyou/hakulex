@@ -2,6 +2,7 @@
 import { computed, h, inject, onBeforeUnmount, watchEffect } from 'vue'
 import { ImageClickKey, imageInfo, isOpenKey } from '../image-click'
 import { isSafeImageSrc, normalizeCaption, normalizeDisplayWidth, normalizeImageSize } from '../image/src'
+import { useRendererLocale } from '../locale'
 
 const props = defineProps<{
   src: string
@@ -11,6 +12,8 @@ const props = defineProps<{
   caption?: string
   displayWidth?: number
 }>()
+const locale = useRendererLocale()
+const m = computed(() => locale().messages)
 
 const caption = computed(() => normalizeCaption(props.caption))
 
@@ -46,7 +49,7 @@ function open(event: Event) {
 /** The picture itself, with or without a figure around it. */
 function Picture() {
   if (!isSafeImageSrc(props.src))
-    return h('span', { class: 'hlx-image-invalid' }, props.altText || '無法顯示圖片')
+    return h('span', { class: 'hlx-image-invalid' }, props.altText || m.value.imageInvalid)
   const attrs: Record<string, unknown> = {
     class: 'hlx-image',
     src: props.src,

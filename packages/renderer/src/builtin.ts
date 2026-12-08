@@ -4,7 +4,7 @@ import type { NodeRenderer, RenderContext, SerializedNode } from './types'
 import { contentTheme } from '@hakulex/style-token'
 import { Comment, h } from 'vue'
 import { normalizeAttribution, safeCommentText, tagHue } from './annotations'
-import { CALLOUT_LABELS, normalizeCalloutType } from './callout'
+import { calloutLabels, normalizeCalloutType } from './callout'
 import { CALLOUT_ICON_ATTRS, CALLOUT_ICONS, CHEVRON_RIGHT, LINK } from './callout-icons'
 import { normalizeChat } from './chat'
 import { normalizeDynamic } from './dynamic'
@@ -152,7 +152,7 @@ function renderCallout(className: string, type: unknown, node: SerializedNode, c
       h('span', { 'class': 'hlx-callout-icon', 'aria-hidden': 'true' }, [
         h('svg', CALLOUT_ICON_ATTRS, CALLOUT_ICONS[callout].map(shape => h(shape.tag, shape.attrs))),
       ]),
-      h('span', { class: titleClass }, CALLOUT_LABELS[callout]),
+      h('span', { class: titleClass }, calloutLabels(ctx.messages)[callout]),
     ]),
     h('div', { class: 'hlx-callout-body' }, ctx.renderChildren(node)),
   ])
@@ -199,7 +199,7 @@ export const builtinRenderers: Record<string, NodeRenderer> = {
     // A link to itself on its left, for readers to share. An icon only, so the
     // heading still reads and copies as its text.
     const anchor = id
-      ? h('a', { 'class': 'hlx-heading-anchor', 'href': `#${id}`, 'aria-label': '連結到這個標題' }, [
+      ? h('a', { 'class': 'hlx-heading-anchor', 'href': `#${id}`, 'aria-label': ctx.messages.headingAnchor }, [
           h('svg', {
             ...CALLOUT_ICON_ATTRS,
             'width': 14,
@@ -296,7 +296,7 @@ export const builtinRenderers: Record<string, NodeRenderer> = {
 
   'steps': renderSteps,
 
-  'embed': node => renderEmbed(node.url),
+  'embed': (node, ctx) => renderEmbed(node.url, ctx.messages),
 
   'dynamic': (node) => {
     const { url, props, initialHeight } = normalizeDynamic(node)
@@ -383,11 +383,12 @@ export const builtinRenderers: Record<string, NodeRenderer> = {
       number: ctx.footnotes.numbers.get(identifier),
       content: ctx.footnotes.definitions.get(identifier),
       first: ctx.once(`footnote:${identifier}`),
+      messages: ctx.messages,
     })
   },
 
   'footnote-section': (_node, ctx) => (ctx.once('footnote-section')
-    ? renderFootnoteSection(footnoteItems(ctx.footnotes))
+    ? renderFootnoteSection(footnoteItems(ctx.footnotes), ctx.messages)
     : null),
 
   'horizontalrule': () => h('div', { class: 'hlx-hr-block' }, [

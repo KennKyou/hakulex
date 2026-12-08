@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { EMBED_LABELS, EmbedThemeKey } from '../embed'
+import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { EmbedThemeKey } from '../embed'
+import { useRendererLocale } from '../locale'
 
 /*
  * An X post, in X's own embed page in a sandboxed iframe, so none of X's code runs in this page.
@@ -10,6 +11,8 @@ import { EMBED_LABELS, EmbedThemeKey } from '../embed'
  * messages but the height is used. Without a height in time, or with no post, the link stays.
  */
 const props = defineProps<{ url: string, id: string }>()
+const locale = useRendererLocale()
+const m = computed(() => locale().messages)
 
 const X_ORIGIN = 'https://platform.twitter.com'
 const SANDBOX = 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms'
@@ -32,9 +35,12 @@ const elements = new Map<number, HTMLIFrameElement>()
 const timers = new Map<number, ReturnType<typeof setTimeout>>()
 let next = 0
 
-/** The page's language as X names it: Chinese by region or script, others by their code. */
+/**
+ * The reader's language as X names it: the renderer's locale when the site gave one, else the
+ * page's. Chinese by region or script, others by their code.
+ */
 function xLanguage(): string | undefined {
-  const lang = document.documentElement.lang.trim().toLowerCase()
+  const lang = (locale().locale ?? document.documentElement.lang).trim().toLowerCase().replaceAll('_', '-')
   if (/^zh-(?:hant|tw|hk|mo)\b/.test(lang))
     return 'zh-tw'
   if (/^zh\b/.test(lang))
@@ -171,7 +177,7 @@ onBeforeUnmount(() => {
     :data-tweet="state"
   >
     <template v-if="state !== 'shown'">
-      <span class="hlx-embed-label">{{ EMBED_LABELS.tweet }}</span>
+      <span class="hlx-embed-label">{{ m.embedTweet }}</span>
       <a class="hlx-embed-url" :href="url" rel="noopener noreferrer" target="_blank">{{ url }}</a>
     </template>
     <iframe
@@ -180,7 +186,7 @@ onBeforeUnmount(() => {
       :ref="element => keep(frame.key, element)"
       class="hlx-embed-tweet-frame"
       :src="frame.src"
-      :title="EMBED_LABELS.tweet"
+      :title="m.embedTweet"
       :sandbox="SANDBOX"
       loading="lazy"
       referrerpolicy="strict-origin-when-cross-origin"

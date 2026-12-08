@@ -33,6 +33,29 @@ import { article } from './documents'
 </template>
 ```
 
+## 語言
+
+渲染器自己顯示的字（提示框的預設標題、按鈕、`aria-label` 等）預設是繁體中文。用 `locale` 換成讀者的語言，內建 `zh-TW`、`zh-CN`、`en`、`ja`、`ko`；用 `messages` 只改其中幾個字。作者寫的內容不會被翻譯。
+
+```vue
+<script setup lang="ts">
+import type { RendererMessages } from '@hakulex/renderer'
+import { RichRenderer } from '@hakulex/renderer'
+import { article } from './documents'
+
+const messages: Partial<RendererMessages> = {
+  calloutNote: 'ノート',
+  pollTotal: votes => `${votes} 人が投票`,
+}
+</script>
+
+<template>
+  <RichRenderer :value="article" locale="ja" :messages="messages" time-zone="Asia/Tokyo" />
+</template>
+```
+
+伺服器渲染時，伺服器和瀏覽器要給同一組 `locale`、`messages` 和 `time-zone`，hydration 才會一致。`timeZone` 只影響有 `locale` 時投票截止時間的顯示，預設 `UTC`。不用元件、直接呼叫 `renderDocument` 時，傳 `{ messages: resolveRendererMessages(locale, messages) }`。
+
 ## 授權
 
 [MIT](./LICENSE)

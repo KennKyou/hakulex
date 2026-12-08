@@ -1,0 +1,81 @@
+import type { RendererMessages } from './types'
+
+/** Traditional Chinese: the strings the renderer has always shown, and the fallback for every other language. */
+export const zhTW: RendererMessages = {
+  calloutNote: '備註',
+  calloutTip: '提示',
+  calloutImportant: '重要',
+  calloutWarning: '警告',
+  calloutCaution: '注意',
+
+  chartLabel: '圖表',
+  chartShowChart: '檢視圖表',
+  chartShowData: '檢視資料',
+  chartEmpty: '還沒有資料',
+  chartPlotLabel: '圖表數值，用方向鍵逐一查看',
+  chartSource: source => `資料來源：${source}`,
+  chartTotal: '總計',
+  chartOthers: '其他',
+  chartOthersCount: (label, count) => `${label}（${count} 項）`,
+  chartUnit: unit => `單位：${unit}`,
+  chartError: '無法顯示圖表',
+  listSeparator: '，',
+
+  galleryPrevious: '上一張',
+  galleryNext: '下一張',
+  imageInvalid: '無法顯示圖片',
+
+  expand: '展開',
+  collapse: '收合',
+  expandAll: '展開全文',
+  copy: '複製',
+  copied: '已複製',
+  copyCode: '複製程式碼',
+  codeBlock: '程式碼區塊',
+  codeSnippet: '程式碼片段',
+  snippetFiles: '檔案',
+
+  headingAnchor: '連結到這個標題',
+  link: '連結',
+  linkCardUnavailable: '無法預覽・仍可前往',
+  embedTweet: 'X 貼文',
+  embedGithubFile: 'GitHub 檔案',
+  githubView: '在 GitHub 上查看',
+
+  footnoteRef: label => `註腳 ${label}`,
+  footnoteBack: number => `回到引用 ${number}`,
+
+  pollVote: '投票',
+  pollChangeVote: '更改投票',
+  pollSingle: '單選',
+  pollMultiple: '可複選',
+  pollTotal: votes => `共 ${votes} 票`,
+  pollClosesAt: date => `截止於 ${date}`,
+  pollClosed: '已截止',
+  pollFailed: '投票失敗，請再試一次。',
+  pollLoadError: '無法讀取投票結果。',
+  loading: '讀取中…',
+
+  dynamicLabel: '互動元件',
+  dynamicLoading: '載入元件中…',
+  dynamicEmpty: '沒有元件網址',
+  dynamicUnsafe: '這個網址無法使用',
+  dynamicNotAllowed: '未允許載入這個網址的元件',
+  dynamicFailed: '無法載入元件',
+  dynamicCors: '來自其他網域的模組，伺服器要允許 CORS。',
+  retry: '重試',
+
+  mermaidLabel: 'Mermaid 圖表',
+  mermaidSource: '原始碼',
+  mermaidError: reason => `圖表無法顯示：${reason}`,
+  mermaidLoading: '載入圖表…',
+
+  videoDownload: '下載影片',
+  videoUnplayable: '無法播放這部影片',
+  fileUnavailable: '無法下載',
+  fileUnnamed: '檔案',
+
+  chatUnknown: '未知',
+  chatAgent: '助理',
+  chatUser: '使用者',
+}

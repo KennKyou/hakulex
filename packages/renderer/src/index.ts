@@ -61,6 +61,8 @@ export { MENTION_PLATFORMS, mentionLabel, mentionUrl, MentionView, renderMention
 export type { DiagramFonts } from './mermaid/pele'
 export { diagramFonts, estimateDiagramHeight, loadPele, renderDiagram } from './mermaid/pele'
 export type { DiagramResult } from './mermaid/pele'
+export type { RendererLocale, RendererMessages } from './messages'
+export { RENDERER_MESSAGES, rendererLocale, resolveRendererMessages } from './messages'
 export { contentRoot } from './nested'
 export type { PollMetadata, PollMode, PollOption, PollProps, PollShowResults } from './poll'
 export { extractPolls, formatCloseAt, normalizePoll } from './poll'

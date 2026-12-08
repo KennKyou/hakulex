@@ -1,5 +1,6 @@
 import type { VNodeChild } from 'vue'
 import type { FootnoteIndex } from './footnote'
+import type { RendererMessages } from './messages/types'
 
 /**
  * A serialized Lexical node. Typed loosely on purpose: the renderer reads JSON
@@ -28,6 +29,8 @@ export interface RenderContext {
   footnotes: FootnoteIndex
   /** True the first time it is asked for `key`, for what a document outputs only once. */
   once: (key: string) => boolean
+  /** What the renderer says to readers, in their language (`RenderOptions.messages`). */
+  messages: RendererMessages
 }
 
 /** Renders one node type. Return null to render nothing. */

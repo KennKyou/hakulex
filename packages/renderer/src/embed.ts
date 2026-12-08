@@ -1,17 +1,20 @@
 import type { FunctionalComponent, InjectionKey, VNode } from 'vue'
+import type { RendererMessages } from './messages/types'
 import { h } from 'vue'
+import { useRendererLocale } from './locale'
+import { zhTW } from './messages/zh-TW'
 import TweetEmbed from './views/TweetEmbed.vue'
 
 export type EmbedSource = 'tweet' | 'youtube' | 'apple-music' | 'spotify' | 'codesandbox' | 'bilibili' | 'github-file' | 'github-gist'
 
 export const EMBED_LABELS: Record<EmbedSource, string> = {
-  'tweet': 'X 貼文',
+  'tweet': zhTW.embedTweet,
   'youtube': 'YouTube',
   'apple-music': 'Apple Music',
   'spotify': 'Spotify',
   'codesandbox': 'CodeSandbox',
   'bilibili': 'Bilibili',
-  'github-file': 'GitHub 檔案',
+  'github-file': zhTW.embedGithubFile,
   'github-gist': 'GitHub Gist',
 }
 
@@ -227,17 +230,28 @@ export function parseEmbedUrl(value: unknown): ParsedEmbed | null {
 // No `allow-top-navigation`: an embed doesn't get to take over the page.
 const SANDBOX = 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms'
 
-export function embedLabel(url: unknown): string {
-  const parsed = parseEmbedUrl(url)
-  return parsed ? EMBED_LABELS[parsed.source] : '連結'
+/** What each source is called in a dictionary: `EMBED_LABELS` is the Traditional Chinese one. */
+function embedLabels(messages: RendererMessages): Record<EmbedSource, string> {
+  return {
+    ...EMBED_LABELS,
+    'tweet': messages.embedTweet,
+    'github-file': messages.embedGithubFile,
+  }
 }
 
-export function renderEmbed(url: unknown): VNode | null {
+export function embedLabel(url: unknown, messages: RendererMessages = zhTW): string {
+  const parsed = parseEmbedUrl(url)
+  return parsed
+    ? embedLabels(messages)[parsed.source]
+    : messages.link
+}
+
+export function renderEmbed(url: unknown, messages: RendererMessages = zhTW): VNode | null {
   if (typeof url !== 'string' || !url.trim())
     return null
   const parsed = parseEmbedUrl(url)
   if (parsed?.frame) {
-    const label = EMBED_LABELS[parsed.source]
+    const label = embedLabels(messages)[parsed.source]
     return h('div', { 'class': 'hlx-embed', 'data-source': parsed.source }, [
       h('iframe', {
         class: 'hlx-embed-frame',
@@ -254,14 +268,14 @@ export function renderEmbed(url: unknown): VNode | null {
         href: url,
         rel: 'noopener noreferrer',
         target: '_blank',
-      }, '在 GitHub 上查看'),
+      }, messages.githubView),
     ])
   }
   if (parsed?.tweetId)
     return h(TweetEmbed, { url, id: parsed.tweetId })
   const safe = parseHttpUrl(url) !== null
   return h('div', { class: 'hlx-embed hlx-embed--link' }, [
-    h('span', { class: 'hlx-embed-label' }, embedLabel(url)),
+    h('span', { class: 'hlx-embed-label' }, embedLabel(url, messages)),
     safe
       ? h('a', {
           class: 'hlx-embed-url',
@@ -273,5 +287,5 @@ export function renderEmbed(url: unknown): VNode | null {
   ])
 }
 
-export const EmbedView: FunctionalComponent<{ url?: unknown }> = props => renderEmbed(props.url)
+export const EmbedView: FunctionalComponent<{ url?: unknown }> = props => renderEmbed(props.url, useRendererLocale()().messages)
 EmbedView.props = ['url']

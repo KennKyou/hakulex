@@ -1,4 +1,5 @@
 import type { SerializedDocument, SerializedNode } from './types'
+import { rendererLocale } from './messages'
 import { nestedRoots } from './steps'
 import { toRenderableTree } from './unknown'
 
@@ -97,7 +98,30 @@ export function extractPolls(doc: SerializedDocument): PollMetadata[] {
   ]
 }
 
-/** Same text on server and client, whatever their time zones. */
-export function formatCloseAt(closeAt: string): string {
-  return `${new Date(closeAt).toISOString().slice(0, 16).replace('T', ' ')} UTC`
+/**
+ * Same text on server and client, whatever their time zones. Without a locale it is
+ * `YYYY-MM-DD HH:mm UTC`; with one, the locale's own way of writing it in `timeZone` (UTC unless
+ * given), with the zone named.
+ */
+export function formatCloseAt(closeAt: string, locale?: string, timeZone = 'UTC'): string {
+  const date = new Date(closeAt)
+  if (!locale)
+    return `${date.toISOString().slice(0, 16).replace('T', ' ')} UTC`
+  const options: Intl.DateTimeFormatOptions = {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone,
+    timeZoneName: 'short',
+  }
+  // A locale Intl can't read, such as `en_US`, falls back to the dictionary it picked.
+  for (const tag of [locale, rendererLocale(locale) ?? 'zh-TW']) {
+    try {
+      return new Intl.DateTimeFormat(tag, options).format(date)
+    }
+    catch {}
+  }
+  return `${date.toISOString().slice(0, 16).replace('T', ' ')} UTC`
 }

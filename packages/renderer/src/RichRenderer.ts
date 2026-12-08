@@ -2,6 +2,7 @@ import type { ColorScheme, EditorVariant, ThemeTokens } from '@hakulex/style-tok
 import type { PropType } from 'vue'
 import type { OnImageClick } from './image-click'
 import type { LinkCardSettings } from './link-card-providers'
+import type { RendererMessages } from './messages/types'
 import type { PollAdapter, PollState } from './poll-adapter'
 import type { Prerendered } from './prerender'
 import type { RenderOptions } from './render'
@@ -12,6 +13,8 @@ import { DynamicSettingsKey } from './dynamic'
 import { EmbedThemeKey } from './embed'
 import { createImageClickContext, ImageClickKey } from './image-click'
 import { LinkCardSettingsKey } from './link-card-providers'
+import { RendererLocaleKey } from './locale'
+import { resolveRendererMessages } from './messages'
 import { createPollContext, PollContextKey } from './poll-adapter'
 import { PrerenderedKey } from './prerender'
 import { renderDocument, toDocument } from './render'
@@ -61,6 +64,20 @@ export const RichRenderer = defineComponent({
      * respond. Also written `@image-click`.
      */
     onImageClick: { type: Function as PropType<OnImageClick>, default: undefined },
+    /**
+     * The reader's language, for what the renderer itself says (callout titles, buttons, labels
+     * that screen readers read). `zh-TW`, `zh-CN`, `en`, `ja` and `ko` have dictionaries; other
+     * locales try their language (`en-US` is `en`), then fall back to Traditional Chinese, which
+     * is also the default. What authors wrote is never translated.
+     */
+    locale: { type: String, default: undefined },
+    /** Replaces single entries of the locale's dictionary. */
+    messages: { type: Object as PropType<Partial<RendererMessages>>, default: undefined },
+    /**
+     * The time zone dates are shown in when `locale` is given, such as a poll's closing time.
+     * Give the same on server and client, so hydration matches. Default `UTC`.
+     */
+    timeZone: { type: String, default: 'UTC' },
   },
   setup(props) {
     provide(PrerenderedKey, () => props.prerendered)
@@ -69,8 +86,10 @@ export const RichRenderer = defineComponent({
     provide(LinkCardSettingsKey, () => props.linkCards)
     provide(EmbedThemeKey, () => props.colorScheme)
     provide(ImageClickKey, createImageClickContext(() => props.onImageClick))
+    const messages = computed(() => resolveRendererMessages(props.locale, props.messages))
+    provide(RendererLocaleKey, () => ({ messages: messages.value, locale: props.locale, timeZone: props.timeZone }))
     const doc = computed(() => toDocument(props.value))
-    const options = computed<RenderOptions>(() => ({ renderers: props.renderers, headingIds: props.headingIds }))
+    const options = computed<RenderOptions>(() => ({ renderers: props.renderers, headingIds: props.headingIds, messages: messages.value }))
 
     // Only when there is something: SSR writes an empty style attribute for an undefined one.
     const themeVars = computed(() => themeStyle(props.theme))

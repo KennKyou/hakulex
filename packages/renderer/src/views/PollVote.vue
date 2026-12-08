@@ -2,9 +2,15 @@
 import type { PollProps } from '../poll'
 import type { PollContext } from '../poll-adapter'
 import { computed, onMounted, shallowRef, useId, watch } from 'vue'
+import { around, useRendererLocale } from '../locale'
 import { formatCloseAt } from '../poll'
 
 const props = defineProps<PollProps & { pollId: string, context: PollContext }>()
+const locale = useRendererLocale()
+const m = computed(() => locale().messages)
+// The closing time sits in a <time> wherever the language puts it.
+const closes = computed(() => around(m.value.pollClosesAt))
+const closeText = (closeAt: string) => formatCloseAt(closeAt, locale().locale, locale().timeZone)
 
 const name = useId()
 const entry = computed(() => props.context.entry(props.pollId))
@@ -102,15 +108,15 @@ async function submit() {
     </ul>
     <div class="hlx-poll-footer">
       <button v-if="canVote" type="button" :disabled="!chosen.length || submitting" @click="submit">
-        {{ state?.userVote ? '更改投票' : '投票' }}
+        {{ state?.userVote ? m.pollChangeVote : m.pollVote }}
       </button>
-      <span>{{ mode === 'multiple' ? '可複選' : '單選' }}</span>
-      <span v-if="entry.status === 'loading'">讀取中…</span>
-      <span v-if="showCounts">共 {{ state!.totalVotes }} 票</span>
-      <span v-if="state?.closed">已截止</span>
-      <span v-else-if="closeAt">截止於 <time :datetime="closeAt">{{ formatCloseAt(closeAt) }}</time></span>
-      <span v-if="entry.status === 'error'" class="hlx-poll-error" role="alert">無法讀取投票結果。</span>
-      <span v-if="failed" class="hlx-poll-error" role="alert">投票失敗，請再試一次。</span>
+      <span>{{ mode === 'multiple' ? m.pollMultiple : m.pollSingle }}</span>
+      <span v-if="entry.status === 'loading'">{{ m.loading }}</span>
+      <span v-if="showCounts">{{ m.pollTotal(state!.totalVotes) }}</span>
+      <span v-if="state?.closed">{{ m.pollClosed }}</span>
+      <span v-else-if="closeAt">{{ closes[0] }}<time :datetime="closeAt">{{ closeText(closeAt) }}</time>{{ closes[1] }}</span>
+      <span v-if="entry.status === 'error'" class="hlx-poll-error" role="alert">{{ m.pollLoadError }}</span>
+      <span v-if="failed" class="hlx-poll-error" role="alert">{{ m.pollFailed }}</span>
     </div>
   </div>
 </template>

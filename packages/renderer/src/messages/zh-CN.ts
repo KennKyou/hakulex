@@ -1,0 +1,81 @@
+import type { RendererMessages } from './types'
+
+/** Simplified Chinese, in the words used in mainland China. */
+export const zhCN: RendererMessages = {
+  calloutNote: '备注',
+  calloutTip: '提示',
+  calloutImportant: '重要',
+  calloutWarning: '警告',
+  calloutCaution: '注意',
+
+  chartLabel: '图表',
+  chartShowChart: '查看图表',
+  chartShowData: '查看数据',
+  chartEmpty: '暂无数据',
+  chartPlotLabel: '图表数值，使用方向键逐个查看',
+  chartSource: source => `数据来源：${source}`,
+  chartTotal: '总计',
+  chartOthers: '其他',
+  chartOthersCount: (label, count) => `${label}（${count} 项）`,
+  chartUnit: unit => `单位：${unit}`,
+  chartError: '无法显示图表',
+  listSeparator: '，',
+
+  galleryPrevious: '上一张',
+  galleryNext: '下一张',
+  imageInvalid: '无法显示图片',
+
+  expand: '展开',
+  collapse: '收起',
+  expandAll: '展开全文',
+  copy: '复制',
+  copied: '已复制',
+  copyCode: '复制代码',
+  codeBlock: '代码块',
+  codeSnippet: '代码片段',
+  snippetFiles: '文件',
+
+  headingAnchor: '链接到此标题',
+  link: '链接',
+  linkCardUnavailable: '无法预览・仍可访问',
+  embedTweet: 'X 帖子',
+  embedGithubFile: 'GitHub 文件',
+  githubView: '在 GitHub 上查看',
+
+  footnoteRef: label => `脚注 ${label}`,
+  footnoteBack: number => `返回引用 ${number}`,
+
+  pollVote: '投票',
+  pollChangeVote: '修改投票',
+  pollSingle: '单选',
+  pollMultiple: '多选',
+  pollTotal: votes => `共 ${votes} 票`,
+  pollClosesAt: date => `截止于 ${date}`,
+  pollClosed: '已截止',
+  pollFailed: '投票失败，请重试。',
+  pollLoadError: '无法加载投票结果。',
+  loading: '加载中…',
+
+  dynamicLabel: '交互组件',
+  dynamicLoading: '正在加载组件…',
+  dynamicEmpty: '没有组件地址',
+  dynamicUnsafe: '此地址无法使用',
+  dynamicNotAllowed: '未允许加载此地址的组件',
+  dynamicFailed: '无法加载组件',
+  dynamicCors: '模块来自其他域名，服务器需要允许 CORS。',
+  retry: '重试',
+
+  mermaidLabel: 'Mermaid 图表',
+  mermaidSource: '源代码',
+  mermaidError: reason => `图表无法显示：${reason}`,
+  mermaidLoading: '正在加载图表…',
+
+  videoDownload: '下载视频',
+  videoUnplayable: '无法播放此视频',
+  fileUnavailable: '无法下载',
+  fileUnnamed: '文件',
+
+  chatUnknown: '未知',
+  chatAgent: '助手',
+  chatUser: '用户',
+}

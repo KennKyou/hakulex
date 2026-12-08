@@ -3,8 +3,11 @@ import type { GalleryData } from '../gallery'
 import { computed, inject, onBeforeUnmount, onMounted, shallowRef, useTemplateRef } from 'vue'
 import { attachCarouselDrag } from '../carousel-drag'
 import { ImageClickKey, imageInfo, isOpenKey } from '../image-click'
+import { useRendererLocale } from '../locale'
 
 const props = defineProps<{ gallery: GalleryData }>()
+const locale = useRendererLocale()
+const m = computed(() => locale().messages)
 
 // One image has nothing to scroll to.
 const layout = computed(() => (props.gallery.layout === 'carousel' && props.gallery.images.length < 2
@@ -133,11 +136,11 @@ onBeforeUnmount(() => detach?.())
       </figure>
     </div>
     <div v-if="layout === 'carousel'" class="hlx-gallery-controls">
-      <button type="button" aria-label="上一張" :disabled="shown === 0" @click="go(index - 1)">
+      <button type="button" :aria-label="m.galleryPrevious" :disabled="shown === 0" @click="go(index - 1)">
         ←
       </button>
       <span class="hlx-gallery-count">{{ shown + 1 }} / {{ gallery.images.length }}</span>
-      <button type="button" aria-label="下一張" :disabled="shown === last" @click="go(index + 1)">
+      <button type="button" :aria-label="m.galleryNext" :disabled="shown === last" @click="go(index + 1)">
         →
       </button>
     </div>

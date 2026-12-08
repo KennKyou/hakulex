@@ -1,0 +1,81 @@
+import type { RendererMessages } from './types'
+
+/** Korean. */
+export const ko: RendererMessages = {
+  calloutNote: '참고',
+  calloutTip: '팁',
+  calloutImportant: '중요',
+  calloutWarning: '경고',
+  calloutCaution: '주의',
+
+  chartLabel: '차트',
+  chartShowChart: '차트 보기',
+  chartShowData: '데이터 보기',
+  chartEmpty: '아직 데이터가 없습니다',
+  chartPlotLabel: '차트 값. 방향키로 하나씩 확인할 수 있습니다',
+  chartSource: source => `출처: ${source}`,
+  chartTotal: '합계',
+  chartOthers: '기타',
+  chartOthersCount: (label, count) => `${label} (${count}개 항목)`,
+  chartUnit: unit => `단위: ${unit}`,
+  chartError: '차트를 표시할 수 없습니다',
+  listSeparator: ', ',
+
+  galleryPrevious: '이전 이미지',
+  galleryNext: '다음 이미지',
+  imageInvalid: '이미지를 표시할 수 없습니다',
+
+  expand: '펼치기',
+  collapse: '접기',
+  expandAll: '전체 보기',
+  copy: '복사',
+  copied: '복사됨',
+  copyCode: '코드 복사',
+  codeBlock: '코드 블록',
+  codeSnippet: '코드 스니펫',
+  snippetFiles: '파일',
+
+  headingAnchor: '이 제목으로 연결되는 링크',
+  link: '링크',
+  linkCardUnavailable: '미리 보기를 할 수 없음 · 링크는 열 수 있음',
+  embedTweet: 'X 게시물',
+  embedGithubFile: 'GitHub 파일',
+  githubView: 'GitHub에서 보기',
+
+  footnoteRef: label => `각주 ${label}`,
+  footnoteBack: number => `인용 ${number}(으)로 돌아가기`,
+
+  pollVote: '투표하기',
+  pollChangeVote: '투표 변경',
+  pollSingle: '하나만 선택',
+  pollMultiple: '복수 선택 가능',
+  pollTotal: votes => `총 ${votes}표`,
+  pollClosesAt: date => `${date} 마감`,
+  pollClosed: '마감됨',
+  pollFailed: '투표하지 못했습니다. 다시 시도해 주세요.',
+  pollLoadError: '투표 결과를 불러올 수 없습니다.',
+  loading: '불러오는 중…',
+
+  dynamicLabel: '인터랙티브 컴포넌트',
+  dynamicLoading: '컴포넌트를 불러오는 중…',
+  dynamicEmpty: '컴포넌트 URL이 없습니다',
+  dynamicUnsafe: '이 URL은 사용할 수 없습니다',
+  dynamicNotAllowed: '이 URL의 컴포넌트는 허용되지 않았습니다',
+  dynamicFailed: '컴포넌트를 불러올 수 없습니다',
+  dynamicCors: '다른 도메인의 모듈입니다. 서버에서 CORS를 허용해야 합니다.',
+  retry: '다시 시도',
+
+  mermaidLabel: 'Mermaid 다이어그램',
+  mermaidSource: '소스 코드',
+  mermaidError: reason => `다이어그램을 표시할 수 없습니다: ${reason}`,
+  mermaidLoading: '다이어그램을 불러오는 중…',
+
+  videoDownload: '동영상 다운로드',
+  videoUnplayable: '이 동영상을 재생할 수 없습니다',
+  fileUnavailable: '다운로드할 수 없습니다',
+  fileUnnamed: '파일',
+
+  chatUnknown: '알 수 없음',
+  chatAgent: '어시스턴트',
+  chatUser: '사용자',
+}

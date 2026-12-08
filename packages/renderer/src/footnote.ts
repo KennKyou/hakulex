@@ -1,7 +1,9 @@
 import type { VNode, VNodeChild } from 'vue'
+import type { RendererMessages } from './messages/types'
 import type { SerializedNode } from './types'
 import { contentTheme } from '@hakulex/style-token'
 import { h } from 'vue'
+import { zhTW } from './messages/zh-TW'
 import { nestedRoots } from './steps'
 import { validateUrl } from './url'
 
@@ -87,10 +89,12 @@ export interface FootnoteRefProps {
   content: string | undefined
   /** Only the first reference to a note has an id, as ids can't repeat. */
   first: boolean
+  /** Its label's language; Traditional Chinese when left out. */
+  messages?: RendererMessages
 }
 
 /** Shared with the editor, so both have the same DOM. */
-export function renderFootnoteRef({ identifier, number, content, first }: FootnoteRefProps): VNodeChild {
+export function renderFootnoteRef({ identifier, number, content, first, messages = zhTW }: FootnoteRefProps): VNodeChild {
   const attrs = { 'class': 'hlx-footnote-ref', 'data-hlx-footnote': identifier }
   const label = String(number ?? '')
   // Nothing to go to: only the number.
@@ -104,7 +108,7 @@ export function renderFootnoteRef({ identifier, number, content, first }: Footno
       'href': `#${encodeURIComponent(footnoteTargetId(identifier))}`,
       'role': 'doc-noteref',
       'title': content,
-      'aria-label': `註腳 ${label}`,
+      'aria-label': messages.footnoteRef(label),
     }, label),
   ])
 }
@@ -150,7 +154,7 @@ function backIcon() {
   ])
 }
 
-export function renderFootnoteSection(items: FootnoteItem[]): VNodeChild {
+export function renderFootnoteSection(items: FootnoteItem[], messages: RendererMessages = zhTW): VNodeChild {
   if (!items.length)
     return null
   return h('section', { 'class': 'hlx-footnotes', 'role': 'doc-endnotes', 'data-hlx-footnotes': '' }, [
@@ -168,7 +172,7 @@ export function renderFootnoteSection(items: FootnoteItem[]): VNodeChild {
         'class': 'hlx-footnote-back',
         'href': `#${encodeURIComponent(footnoteRefId(identifier))}`,
         'role': 'doc-backlink',
-        'aria-label': `回到引用 ${number}`,
+        'aria-label': messages.footnoteBack(number),
       }, [
         backIcon(),
       ]),

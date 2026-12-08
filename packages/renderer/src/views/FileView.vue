@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useRendererLocale } from '../locale'
 import { fileMetaText, isSafeMediaSrc, normalizeFileDisplay, normalizeFileExt, normalizeFileName, normalizeFileSize, normalizeMimeType } from '../media'
 
 const props = defineProps<{
@@ -10,9 +11,11 @@ const props = defineProps<{
   ext?: string
   display?: string
 }>()
+const locale = useRendererLocale()
+const m = computed(() => locale().messages)
 
 const safe = computed(() => isSafeMediaSrc(props.src))
-const name = computed(() => normalizeFileName(props.name))
+const name = computed(() => normalizeFileName(props.name, m.value))
 const size = computed(() => normalizeFileSize(props.size))
 const mimeType = computed(() => normalizeMimeType(props.mimeType))
 const inline = computed(() => normalizeFileDisplay(props.display) === 'inline')
@@ -44,6 +47,6 @@ const meta = computed(() => fileMetaText({
   </a>
   <span v-else class="hlx-file hlx-file--invalid" :class="{ 'hlx-file--inline': inline }">
     <span class="hlx-file-name">{{ name }}</span>
-    <span class="hlx-file-meta">無法下載</span>
+    <span class="hlx-file-meta">{{ m.fileUnavailable }}</span>
   </span>
 </template>

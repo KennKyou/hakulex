@@ -5,11 +5,14 @@ import type { LinkCardData, LinkCardIconName, LinkCardPart } from '../link-card-
 import { computed, h, inject, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
 import { CALLOUT_ICON_ATTRS, GLOBE, LINK_CARD_ICONS } from '../callout-icons'
 import { builtinLinkCardProviders, fetchLinkCard, LinkCardSettingsKey, matchLinkCardUrl, mergeLinkCardProviders } from '../link-card-providers'
+import { useRendererLocale } from '../locale'
 
 const props = defineProps<LinkCardProps & {
   /** In an editor a click selects the card, so it isn't a link there. */
   static?: boolean
 }>()
+const locale = useRendererLocale()
+const m = computed(() => locale().messages)
 
 const settings = inject(LinkCardSettingsKey, () => undefined)
 
@@ -195,7 +198,7 @@ Part.props = ['part']
     data-failed=""
     v-bind="linkAttrs"
   >
-    <span class="hlx-link-card-icon"><Icon name="unlink" /></span><span class="hlx-link-card-content"><span class="hlx-link-card-failed-url">{{ host }}</span><span class="hlx-link-card-failed-hint">無法預覽・仍可前往</span></span>
+    <span class="hlx-link-card-icon"><Icon name="unlink" /></span><span class="hlx-link-card-content"><span class="hlx-link-card-failed-url">{{ host }}</span><span class="hlx-link-card-failed-hint">{{ m.linkCardUnavailable }}</span></span>
   </component>
   <component
     :is="link ? 'a' : 'div'"

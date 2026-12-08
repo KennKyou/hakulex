@@ -2,12 +2,15 @@
 import type { DynamicMountHandle, DynamicMountInput, DynamicUrlStatus } from '../dynamic'
 import { computed, inject, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
 import { DynamicImportKey, DynamicSettingsKey, dynamicUrlStatus, importDynamicModule, isDynamicComponentModule } from '../dynamic'
+import { useRendererLocale } from '../locale'
 
 const props = defineProps<{
   url: string
   componentProps: Record<string, unknown>
   initialHeight: number
 }>()
+const locale = useRendererLocale()
+const m = computed(() => locale().messages)
 
 const settings = inject(DynamicSettingsKey, () => ({ theme: 'light' as const }))
 const importModule = inject(DynamicImportKey, importDynamicModule)
@@ -123,13 +126,13 @@ watch(() => props.initialHeight, (height) => {
 
 const message = computed(() => {
   switch (state.value) {
-    case 'idle': return '互動元件'
+    case 'idle': return m.value.dynamicLabel
     case 'waiting':
-    case 'loading': return '載入元件中…'
-    case 'empty': return '沒有元件網址'
-    case 'unsafe': return '這個網址無法使用'
-    case 'not-allowed': return '未允許載入這個網址的元件'
-    case 'failed': return '無法載入元件'
+    case 'loading': return m.value.dynamicLoading
+    case 'empty': return m.value.dynamicEmpty
+    case 'unsafe': return m.value.dynamicUnsafe
+    case 'not-allowed': return m.value.dynamicNotAllowed
+    case 'failed': return m.value.dynamicFailed
     default: return null
   }
 })
@@ -141,15 +144,15 @@ const message = computed(() => {
     class="hlx-dynamic"
     :data-state="state"
     :style="{ minHeight: `${initialHeight}px` }"
-    aria-label="互動元件"
+    :aria-label="m.dynamicLabel"
   >
     <div ref="host" class="hlx-dynamic-host" />
     <div v-if="message" class="hlx-dynamic-overlay" :role="state === 'failed' || state === 'not-allowed' || state === 'unsafe' ? 'alert' : undefined">
       <span>{{ message }}</span>
       <span v-if="url && state !== 'idle' && state !== 'waiting' && state !== 'loading'" class="hlx-dynamic-url">{{ url }}</span>
-      <span v-if="state === 'failed' && crossOrigin" class="hlx-dynamic-hint">來自其他網域的模組，伺服器要允許 CORS。</span>
+      <span v-if="state === 'failed' && crossOrigin" class="hlx-dynamic-hint">{{ m.dynamicCors }}</span>
       <button v-if="state === 'failed'" type="button" class="hlx-dynamic-retry" @click.stop="load">
-        重試
+        {{ m.retry }}
       </button>
     </div>
   </div>

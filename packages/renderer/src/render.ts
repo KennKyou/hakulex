@@ -1,8 +1,10 @@
 import type { VNodeChild } from 'vue'
+import type { RendererMessages } from './messages/types'
 import type { NodeRenderer, RenderContext, SerializedDocument, SerializedNode } from './types'
 import { Fragment, h } from 'vue'
 import { builtinRenderers } from './builtin'
 import { collectFootnotes } from './footnote'
+import { zhTW } from './messages/zh-TW'
 import { createSlugger } from './slug'
 import { toRenderableTree } from './unknown'
 
@@ -11,6 +13,11 @@ export interface RenderOptions {
   renderers?: Record<string, NodeRenderer>
   /** Give headings slug ids for anchors / tables of contents. Default true. */
   headingIds?: boolean
+  /**
+   * What the renderer says to readers, from `resolveRendererMessages(locale, messages)`.
+   * Traditional Chinese when left out.
+   */
+  messages?: RendererMessages
 }
 
 const warned = new Set<string>()
@@ -41,6 +48,7 @@ export function renderDocument(doc: SerializedDocument, options: RenderOptions =
   const root = toRenderableTree(doc.root)
   const footnotes = collectFootnotes(root)
   const seen = new Set<string>()
+  const messages = options.messages ?? zhTW
   const once = (key: string) => !seen.has(key) && !!seen.add(key)
 
   const renderNode = (node: SerializedNode, parent: SerializedNode | null, key: string): VNodeChild => {
@@ -50,6 +58,7 @@ export function renderDocument(doc: SerializedDocument, options: RenderOptions =
       headingId: text => slug?.(text),
       footnotes,
       once,
+      messages,
     }
     // Types come from stored content: `constructor` is not a renderer.
     const renderer = Object.hasOwn(renderers, node.type)

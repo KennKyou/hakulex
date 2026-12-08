@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import type { ChatData, ChatMessageData, ChatParticipantData } from '../chat'
+import { computed } from 'vue'
 import { chatParticipantName, renderChatMarkdown } from '../chat'
+import { useRendererLocale } from '../locale'
 
 const props = defineProps<{ chat: ChatData }>()
+const locale = useRendererLocale()
+const m = computed(() => locale().messages)
 
 const participantOf = (message: ChatMessageData) => props.chat.participants.find(item => item.id === message.participantId)
 
@@ -23,7 +27,7 @@ const showsName = (message: ChatMessageData) => props.chat.variant === 'user-use
 
 function initial(participant: ChatParticipantData | undefined): string {
   return [
-    ...chatParticipantName(participant).trim(),
+    ...chatParticipantName(participant, m.value).trim(),
   ][0]?.toUpperCase() ?? '?'
 }
 </script>
@@ -42,7 +46,7 @@ function initial(participant: ChatParticipantData | undefined): string {
       </span>
       <div class="hlx-chat-message">
         <div v-if="showsName(message)" class="hlx-chat-author">
-          {{ chatParticipantName(participantOf(message)) }}
+          {{ chatParticipantName(participantOf(message), m) }}
         </div>
         <!-- eslint-disable-next-line vue/no-v-html -- safe: see renderChatMarkdown -->
         <div :class="isBubble(message) ? 'hlx-chat-bubble' : 'hlx-chat-article'" class="hlx-chat-markdown" v-html="renderChatMarkdown(message.content)" />

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { isSafeImageSrc, normalizeImageSize } from '../image/src'
+import { useRendererLocale } from '../locale'
 import { isSafeMediaSrc } from '../media'
 
 const props = defineProps<{
@@ -9,6 +10,8 @@ const props = defineProps<{
   width?: number
   height?: number
 }>()
+const locale = useRendererLocale()
+const m = computed(() => locale().messages)
 
 const safe = computed(() => isSafeMediaSrc(props.src))
 const poster = computed(() => isSafeImageSrc(props.poster)
@@ -41,7 +44,7 @@ const size = computed(() => {
     playsinline
     preload="metadata"
   >
-    <a :href="src">下載影片</a>
+    <a :href="src">{{ m.videoDownload }}</a>
   </video>
-  <span v-else class="hlx-media-invalid">無法播放這部影片</span>
+  <span v-else class="hlx-media-invalid">{{ m.videoUnplayable }}</span>
 </template>

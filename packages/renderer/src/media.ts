@@ -1,3 +1,6 @@
+import type { RendererMessages } from './messages/types'
+import { zhTW } from './messages/zh-TW'
+
 const HAS_SCHEME = /^[a-z][a-z\d+.-]*:/i
 // eslint-disable-next-line no-control-regex -- browsers strip these from URLs, which hides schemes
 const CONTROL_OR_SPACE_START = /[\u0000-\u001F\u007F]|^\s/
@@ -42,8 +45,8 @@ export function normalizeFileDisplay(display: unknown): FileDisplay {
     : 'block'
 }
 
-export function normalizeFileName(name: unknown): string {
-  return (typeof name === 'string' && name.trim()) || '檔案'
+export function normalizeFileName(name: unknown, messages: RendererMessages = zhTW): string {
+  return (typeof name === 'string' && name.trim()) || messages.fileUnnamed
 }
 
 export function fileExtFromName(name: string): string | undefined {

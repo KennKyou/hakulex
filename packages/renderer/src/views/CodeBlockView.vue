@@ -3,6 +3,7 @@ import type { CodeToken } from '../code/highlight'
 import { computed, onMounted, shallowRef, watch } from 'vue'
 import { fileIcon } from '../code-snippet/file-kind'
 import { normalizeLanguage } from '../code/languages'
+import { useRendererLocale } from '../locale'
 import CodeCopyButton from './CodeCopyButton.vue'
 import CodeLines from './CodeLines.vue'
 
@@ -18,7 +19,6 @@ const props = withDefaults(defineProps<{
   highlight: true,
   collapsible: true,
 })
-
 defineSlots<{
   /** Replaces the language label (the editor puts its picker here). */
   language?: () => unknown
@@ -27,6 +27,8 @@ defineSlots<{
   /** Replaces the highlighted body (the editor mounts CodeMirror here). */
   default?: () => unknown
 }>()
+const locale = useRendererLocale()
+const m = computed(() => locale().messages)
 
 /** Blocks longer than this start collapsed. By line count, so SSR and hydration agree. */
 const COLLAPSE_LINES = 20
@@ -60,7 +62,7 @@ const collapsed = computed(() => canCollapse.value && !expanded.value)
 </script>
 
 <template>
-  <div class="hlx-code-card" role="region" aria-label="程式碼區塊" :data-language="language.id" :data-collapsed="collapsed ? '' : undefined">
+  <div class="hlx-code-card" role="region" :aria-label="m.codeBlock" :data-language="language.id" :data-collapsed="collapsed ? '' : undefined">
     <div class="hlx-code-header">
       <span class="hlx-code-lang">
         <span class="hlx-code-lang-icon" aria-hidden="true"><LanguageIcon /></span>
@@ -77,7 +79,7 @@ const collapsed = computed(() => canCollapse.value && !expanded.value)
           :aria-expanded="expanded"
           @click="expanded = !expanded"
         >
-          {{ expanded ? '收合' : '展開' }}
+          {{ expanded ? m.collapse : m.expand }}
         </button>
         <CodeCopyButton :code="code" />
       </span>

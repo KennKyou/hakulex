@@ -1,4 +1,6 @@
+import type { RendererMessages } from './messages/types'
 import type { SerializedNode } from './types'
+import { zhTW } from './messages/zh-TW'
 
 export const CALLOUT_TYPES = [
   'note',
@@ -9,13 +11,18 @@ export const CALLOUT_TYPES = [
 ] as const
 export type CalloutType = (typeof CALLOUT_TYPES)[number]
 
-export const CALLOUT_LABELS: Record<CalloutType, string> = {
-  note: '備註',
-  tip: '提示',
-  important: '重要',
-  warning: '警告',
-  caution: '注意',
+/** Default callout titles in a dictionary: `CALLOUT_LABELS` is the Traditional Chinese one. */
+export function calloutLabels(messages: RendererMessages): Record<CalloutType, string> {
+  return {
+    note: messages.calloutNote,
+    tip: messages.calloutTip,
+    important: messages.calloutImportant,
+    warning: messages.calloutWarning,
+    caution: messages.calloutCaution,
+  }
 }
+
+export const CALLOUT_LABELS: Record<CalloutType, string> = calloutLabels(zhTW)
 
 const ALIASES: Record<string, CalloutType> = {
   info: 'note',

@@ -1,5 +1,7 @@
+import type { RendererMessages } from './messages/types'
 import MarkdownIt from 'markdown-it'
 import { isSafeImageSrc } from './image/src'
+import { zhTW } from './messages/zh-TW'
 import { validateUrl } from './url'
 
 export type ChatVariant = 'user-agent' | 'user-user'
@@ -65,12 +67,13 @@ export function normalizeChat(node: Record<string, unknown>): ChatData {
   }
 }
 
-export function chatParticipantName(participant: Pick<ChatParticipantData, 'kind' | 'name'> | undefined): string {
+/** A participant's name, or what they are called without one (in Traditional Chinese unless `messages` says otherwise). */
+export function chatParticipantName(participant: Pick<ChatParticipantData, 'kind' | 'name'> | undefined, messages: RendererMessages = zhTW): string {
   if (!participant)
-    return '未知'
+    return messages.chatUnknown
   return participant.name ?? (participant.kind === 'agent'
-    ? '助理'
-    : '使用者')
+    ? messages.chatAgent
+    : messages.chatUser)
 }
 
 /** Addresses a message may use. No `data:`: that needs telling links and images apart, and nobody writes those by hand. */

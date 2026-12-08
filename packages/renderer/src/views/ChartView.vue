@@ -6,6 +6,7 @@ import { chartHover, nearestCategory, sliceAt } from '../chart/hover'
 import { parseChartSource } from '../chart/spec'
 import { chartLegend, COMPACT_LAYOUT, layoutChart, renderChartSvg, WIDE_LAYOUT } from '../chart/svg'
 import { chartTable } from '../chart/table'
+import { useRendererLocale } from '../locale'
 import ChartErrorCard from './ChartErrorCard.vue'
 import ChartTooltip from './ChartTooltip.vue'
 
@@ -14,6 +15,9 @@ const props = withDefaults(defineProps<{
   /** Whether the chart has its own button for the data; the editor puts one on its toolbar. */
   toggle?: boolean
 }>(), { toggle: true })
+const locale = useRendererLocale()
+const m = computed(() => locale().messages)
+
 /** The chart or its data as a table. Server output always starts on the chart. */
 const view = defineModel<'chart' | 'table'>('view', { default: 'chart' })
 
@@ -33,10 +37,10 @@ const format = computed(() => parsed.value.ok && typeof parsed.value.spec.format
   ? parsed.value.spec.format
   : {})
 const label = computed(() => parsed.value.ok
-  ? text(parsed.value.spec.title) ?? '圖表'
+  ? text(parsed.value.spec.title) ?? m.value.chartLabel
   : '')
 const legend = computed(() => parsed.value.ok
-  ? chartLegend(parsed.value.spec)
+  ? chartLegend(parsed.value.spec, m.value)
   : [])
 
 /*
@@ -63,10 +67,10 @@ function shownSize() {
 }
 
 const layout = computed(() => parsed.value.ok
-  ? layoutChart(parsed.value.spec, size.value)
+  ? layoutChart(parsed.value.spec, size.value, m.value)
   : null)
 const details = computed<ChartHover | null>(() => parsed.value.ok && layout.value && hover.value !== null
-  ? chartHover(parsed.value.spec, layout.value, hover.value)
+  ? chartHover(parsed.value.spec, layout.value, hover.value, m.value)
   : null)
 // A donut shows the slice in its middle, so it needs no tip.
 const showTip = computed(() => !!details.value && !(parsed.value.ok && parsed.value.spec.type === 'pie' && parsed.value.spec.donut))
@@ -77,9 +81,9 @@ const spoken = computed(() => details.value
         ? ''
         : ` ${row.percent}%`}`),
       details.value.total
-        ? `總計 ${details.value.total}`
+        ? `${m.value.chartTotal} ${details.value.total}`
         : '',
-    ].filter(Boolean).join('，')
+    ].filter(Boolean).join(m.value.listSeparator)
   : '')
 
 // Worked out from where the pointer is, not from the element under it: WebKit gives SVG pointer
@@ -159,14 +163,14 @@ function Wide() {
   return parsed.value.ok
     ? renderChartSvg(parsed.value.spec, WIDE_LAYOUT, label.value, size.value === WIDE_LAYOUT
         ? hover.value
-        : null)
+        : null, m.value)
     : null
 }
 function Compact() {
   return parsed.value.ok
     ? renderChartSvg(parsed.value.spec, COMPACT_LAYOUT, label.value, size.value === COMPACT_LAYOUT
         ? hover.value
-        : null)
+        : null, m.value)
     : null
 }
 
@@ -199,10 +203,10 @@ function cell(value: unknown, index: number) {
       :aria-pressed="showTable"
       @click="view = showTable ? 'chart' : 'table'"
     >
-      {{ showTable ? '檢視圖表' : '檢視資料' }}
+      {{ showTable ? m.chartShowChart : m.chartShowData }}
     </button>
     <p v-if="empty" class="hlx-chart-empty">
-      還沒有資料
+      {{ m.chartEmpty }}
     </p>
     <template v-else>
       <div
@@ -210,7 +214,7 @@ function cell(value: unknown, index: number) {
         ref="plot"
         class="hlx-chart-plot"
         tabindex="0"
-        aria-label="圖表數值，用方向鍵逐一查看"
+        :aria-label="m.chartPlotLabel"
         @pointermove="pointAt"
         @pointerdown="onPointerDown"
         @pointerleave="onLeave"
@@ -248,7 +252,7 @@ function cell(value: unknown, index: number) {
     </template>
     <p v-if="text(parsed.spec.source) || text(parsed.spec.note)" class="hlx-chart-footer">
       <span v-if="text(parsed.spec.note)">{{ text(parsed.spec.note) }}</span>
-      <span v-if="text(parsed.spec.source)">資料來源：{{ text(parsed.spec.source) }}</span>
+      <span v-if="text(parsed.spec.source)">{{ m.chartSource(text(parsed.spec.source)!) }}</span>
     </p>
   </figure>
 </template>

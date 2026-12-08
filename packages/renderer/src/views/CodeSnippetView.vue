@@ -3,11 +3,14 @@ import type { CodeToken } from '../code/highlight'
 import type { SnippetFile } from '../snippet'
 import { computed, onBeforeUnmount, onMounted, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { fileIcon } from '../code-snippet/file-kind'
+import { useRendererLocale } from '../locale'
 import { snippetLanguage } from '../snippet'
 import CodeCopyButton from './CodeCopyButton.vue'
 import CodeLines from './CodeLines.vue'
 
 const props = defineProps<{ files: SnippetFile[] }>()
+const locale = useRendererLocale()
+const m = computed(() => locale().messages)
 
 const id = useId()
 const panelId = (index: number) => `${id}-panel-${index}`
@@ -75,9 +78,9 @@ function FileIcon(props: { name: string, language?: string }) {
 </script>
 
 <template>
-  <div class="hlx-snippet hlx-code-card" role="region" aria-label="程式碼片段" :data-collapsed="collapsed ? '' : undefined">
+  <div class="hlx-snippet hlx-code-card" role="region" :aria-label="m.codeSnippet" :data-collapsed="collapsed ? '' : undefined">
     <div class="hlx-code-header">
-      <div v-if="files.length > 1" class="hlx-snippet-tabs" role="tablist" aria-label="檔案">
+      <div v-if="files.length > 1" class="hlx-snippet-tabs" role="tablist" :aria-label="m.snippetFiles">
         <button
           v-for="(file, index) in files"
           :key="index"
@@ -104,7 +107,7 @@ function FileIcon(props: { name: string, language?: string }) {
           :aria-expanded="expanded"
           @click="expanded = !expanded"
         >
-          {{ expanded ? '收合' : '展開' }}
+          {{ expanded ? m.collapse : m.expand }}
         </button>
         <CodeCopyButton :code="current.code" />
       </span>

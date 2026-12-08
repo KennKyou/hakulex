@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { computed, inject, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { useRendererLocale } from '../locale'
 import { diagramFonts, estimateDiagramHeight, renderDiagram } from '../mermaid/pele'
 import { PrerenderedKey } from '../prerender'
 
 const props = defineProps<{ source: string }>()
+const locale = useRendererLocale()
+const m = computed(() => locale().messages)
 
 const prerendered = inject(PrerenderedKey, () => undefined)
 const figure = useTemplateRef<HTMLElement>('figure')
@@ -46,17 +49,17 @@ onMounted(() => {
 
 <template>
   <figure ref="figure" class="hlx-mermaid">
-    <div v-if="svg" class="hlx-mermaid-svg" role="img" aria-label="Mermaid 圖表" v-html="svg" />
+    <div v-if="svg" class="hlx-mermaid-svg" role="img" :aria-label="m.mermaidLabel" v-html="svg" />
     <div v-else-if="error" class="hlx-mermaid-error" role="alert">
-      <p>圖表無法顯示：{{ error }}</p>
+      <p>{{ m.mermaidError(error) }}</p>
       <details>
-        <summary>原始碼</summary>
+        <summary>{{ m.mermaidSource }}</summary>
         <pre>{{ source }}</pre>
       </details>
     </div>
     <div v-else class="hlx-mermaid-loading" :style="{ minHeight: placeholderHeight }">
       <span class="hlx-mermaid-spinner" aria-hidden="true" />
-      <span>載入圖表…</span>
+      <span>{{ m.mermaidLoading }}</span>
       <pre class="hlx-visually-hidden">{{ source }}</pre>
     </div>
   </figure>

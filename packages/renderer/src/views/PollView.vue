@@ -1,11 +1,17 @@
 <script setup lang="ts">
 import type { PollProps } from '../poll'
-import { inject } from 'vue'
+import { computed, inject } from 'vue'
+import { around, useRendererLocale } from '../locale'
 import { formatCloseAt } from '../poll'
 import { PollContextKey } from '../poll-adapter'
 import PollVote from './PollVote.vue'
 
 defineProps<PollProps>()
+const locale = useRendererLocale()
+const m = computed(() => locale().messages)
+// The closing time sits in a <time> wherever the language puts it.
+const closes = computed(() => around(m.value.pollClosesAt))
+const closeText = (closeAt: string) => formatCloseAt(closeAt, locale().locale, locale().timeZone)
 
 // With a backend, a poll it can know about is voted on; without one, it only shows its options.
 const context = inject(PollContextKey, null)
@@ -28,10 +34,10 @@ const context = inject(PollContextKey, null)
       </li>
     </ul>
     <p class="hlx-poll-meta">
-      <span>{{ mode === 'multiple' ? '可複選' : '單選' }}</span>
+      <span>{{ mode === 'multiple' ? m.pollMultiple : m.pollSingle }}</span>
       <template v-if="closeAt">
         <span aria-hidden="true"> · </span>
-        <span>截止於 <time :datetime="closeAt">{{ formatCloseAt(closeAt) }}</time></span>
+        <span>{{ closes[0] }}<time :datetime="closeAt">{{ closeText(closeAt) }}</time>{{ closes[1] }}</span>
       </template>
     </p>
   </div>

@@ -1,0 +1,81 @@
+import type { RendererMessages } from './types'
+
+/** Japanese. */
+export const ja: RendererMessages = {
+  calloutNote: 'メモ',
+  calloutTip: 'ヒント',
+  calloutImportant: '重要',
+  calloutWarning: '警告',
+  calloutCaution: '注意',
+
+  chartLabel: 'グラフ',
+  chartShowChart: 'グラフを表示',
+  chartShowData: 'データを表示',
+  chartEmpty: 'まだデータがありません',
+  chartPlotLabel: 'グラフの値。矢印キーで順に確認できます',
+  chartSource: source => `出典：${source}`,
+  chartTotal: '合計',
+  chartOthers: 'その他',
+  chartOthersCount: (label, count) => `${label}（${count} 件）`,
+  chartUnit: unit => `単位：${unit}`,
+  chartError: 'グラフを表示できません',
+  listSeparator: '、',
+
+  galleryPrevious: '前の画像',
+  galleryNext: '次の画像',
+  imageInvalid: '画像を表示できません',
+
+  expand: '展開',
+  collapse: '折りたたむ',
+  expandAll: 'すべて表示',
+  copy: 'コピー',
+  copied: 'コピーしました',
+  copyCode: 'コードをコピー',
+  codeBlock: 'コードブロック',
+  codeSnippet: 'コードスニペット',
+  snippetFiles: 'ファイル',
+
+  headingAnchor: 'この見出しへのリンク',
+  link: 'リンク',
+  linkCardUnavailable: 'プレビューできません・リンク先は開けます',
+  embedTweet: 'X のポスト',
+  embedGithubFile: 'GitHub のファイル',
+  githubView: 'GitHub で見る',
+
+  footnoteRef: label => `脚注 ${label}`,
+  footnoteBack: number => `参照元 ${number} に戻る`,
+
+  pollVote: '投票する',
+  pollChangeVote: '投票を変更',
+  pollSingle: '1 つ選択',
+  pollMultiple: '複数選択可',
+  pollTotal: votes => `${votes} 票`,
+  pollClosesAt: date => `${date} に締め切り`,
+  pollClosed: '締め切りました',
+  pollFailed: '投票できませんでした。もう一度お試しください。',
+  pollLoadError: '投票結果を読み込めませんでした。',
+  loading: '読み込み中…',
+
+  dynamicLabel: 'インタラクティブコンポーネント',
+  dynamicLoading: 'コンポーネントを読み込み中…',
+  dynamicEmpty: 'コンポーネントの URL がありません',
+  dynamicUnsafe: 'この URL は使用できません',
+  dynamicNotAllowed: 'この URL のコンポーネントは許可されていません',
+  dynamicFailed: 'コンポーネントを読み込めませんでした',
+  dynamicCors: '別のドメインのモジュールです。サーバーで CORS を許可する必要があります。',
+  retry: '再試行',
+
+  mermaidLabel: 'Mermaid 図',
+  mermaidSource: 'ソース',
+  mermaidError: reason => `図を表示できません：${reason}`,
+  mermaidLoading: '図を読み込み中…',
+
+  videoDownload: '動画をダウンロード',
+  videoUnplayable: 'この動画は再生できません',
+  fileUnavailable: 'ダウンロードできません',
+  fileUnnamed: 'ファイル',
+
+  chatUnknown: '不明',
+  chatAgent: 'アシスタント',
+  chatUser: 'ユーザー',
+}
