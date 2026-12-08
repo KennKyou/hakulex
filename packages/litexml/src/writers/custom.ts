@@ -1,5 +1,5 @@
 import type { LitexmlRegistry } from '../registry'
-import type { XmlElement } from '../types'
+import type { XmlContent, XmlElement } from '../types'
 
 function blockId(node: any): Record<string, string> {
   return node.$?.blockId
@@ -28,6 +28,22 @@ function optAttr(attrs: Record<string, string | undefined>): Record<string, stri
       result[k] = String(v)
   }
   return result
+}
+
+/**
+ * Content kept whole, in CDATA when it can be. `]]>` would end a CDATA section early (the reader
+ * keeps only the first one), so text holding it is written escaped instead; the reader takes the
+ * element's text when there is no CDATA, and gets the same string back.
+ */
+function rawContent(text: string): XmlContent {
+  return text.includes(']]>')
+    ? text
+    : { cdata: text }
+}
+
+/** JSON for CDATA: `]]>` inside a string value becomes `]]\u003e`, which parses back the same. */
+function jsonContent(value: unknown): string {
+  return JSON.stringify(value).replaceAll(']]>', ']]\\u003e')
 }
 
 export function registerCustomWriters(registry: LitexmlRegistry): void {
@@ -240,16 +256,19 @@ export function registerCustomWriters(registry: LitexmlRegistry): void {
       tag: 'excalidraw',
       attrs: optAttr(blockId(n)),
       children: [
-        { cdata: n.snapshot },
+        rawContent(n.snapshot),
       ],
     }
   })
 
   registry.registerWriter('chart', (node) => {
     const n = node as any
+    // The editor keeps a spec as it was loaded: a JSON string, or the object itself.
     const spec = typeof n.spec === 'string'
       ? n.spec
-      : ''
+      : n.spec !== null && typeof n.spec === 'object'
+        ? jsonContent(n.spec)
+        : ''
     if (!spec) {
       return {
         tag: 'chart',
@@ -261,7 +280,7 @@ export function registerCustomWriters(registry: LitexmlRegistry): void {
       tag: 'chart',
       attrs: optAttr(blockId(n)),
       children: [
-        { cdata: spec },
+        rawContent(spec),
       ],
     }
   })
@@ -284,9 +303,7 @@ export function registerCustomWriters(registry: LitexmlRegistry): void {
       tag: 'dynamic',
       attrs,
       children: [
-        {
-          cdata: JSON.stringify(n.props),
-        },
+        rawContent(jsonContent(n.props)),
       ],
     }
   })

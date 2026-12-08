@@ -68,11 +68,15 @@ export function checkXml(xml: string, registry: LitexmlRegistry, options: CheckX
   let at = 0
   while (at < xml.length) {
     const start = xml.indexOf('<', at)
-    if (xml.slice(at, start < 0
+    const text = xml.slice(at, start < 0
       ? xml.length
-      : start).trim()) {
+      : start)
+    if (text.trim())
       sawContent = true
-    }
+    // Left over when a CDATA section was ended early by a ]]> in its content.
+    const stray = text.indexOf(']]>')
+    if (stray >= 0)
+      malformed(']]> can only end a <![CDATA[ section. In text write ]]&gt;, and keep ]]> out of CDATA content.', at + stray)
     if (start < 0)
       break
 

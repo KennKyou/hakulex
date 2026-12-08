@@ -23,9 +23,23 @@ describe('checkXml on LiteXML that is right', () => {
     expect(checkXml('<codeblock lang="html"><![CDATA[<div class="a">不是標籤</wrong>]]></codeblock>', registry)).toEqual([])
     expect(checkXml('<!-- <p>沒關 --><p>**不是粗體** # 不是標題 - 不是清單 [x](y)</p>', registry)).toEqual([])
   })
+
+  it('accepts ]] inside CDATA and an escaped ]]&gt; in text', () => {
+    expect(checkXml('<chart><![CDATA[{"rows":[[1,2]]}]]></chart>', registry)).toEqual([])
+    expect(checkXml('<p>a]]&gt;b</p>', registry)).toEqual([])
+  })
 })
 
 describe('checkXml on what is wrong', () => {
+  it('says where a CDATA section ended too early', () => {
+    const xml = '<doc><chart><![CDATA[{"title":"a]]>b"}]]></chart></doc>'
+    const problems = checkXml(xml, registry)
+    expect(problems).toHaveLength(1)
+    expect(problems[0].kind).toBe('malformed')
+    expect(problems[0].index).toBe(xml.lastIndexOf(']]>'))
+    expect(problems[0].message).toContain(']]&gt;')
+  })
+
   it('says which tag was left open', () => {
     const problems = checkXml('<p>沒有關<b>粗體</p>', registry)
     expect(problems.length).toBeGreaterThan(0)
