@@ -398,7 +398,7 @@
 .hlx-root .hlx-highlight {
   --hlx-highlighted: 1;
   /* A highlighter's yellow, which a site can change with --hlx-host-color-highlight. */
-  --hlx-highlight-color: var(--hlx-host-color-highlight, rgb(253 224 71 / 0.6));
+  --hlx-highlight-color: var(--hlx-host-color-highlight, rgb(253 224 71 / 0.85));
   background: linear-gradient(120deg, var(--hlx-highlight-color) 50%, transparent 50%) 110% 0 / 200% 100% no-repeat;
   background-position: calc((1 - var(--hlx-highlighted)) * 110%) 0;
   color: var(--hlx-color-text);
@@ -408,7 +408,7 @@
 /* In dark mode a deeper, see-through yellow, so the light text on it stays easy to read. */
 .hlx-root[data-color-scheme='dark'] .hlx-highlight,
 [data-color-scheme='dark'] .hlx-root .hlx-highlight {
-  --hlx-highlight-color: var(--hlx-host-color-highlight, rgb(234 179 8 / 0.38));
+  --hlx-highlight-color: var(--hlx-host-color-highlight, rgb(234 179 8 / 0.45));
 }
 
 @keyframes hlx-highlight-in {
