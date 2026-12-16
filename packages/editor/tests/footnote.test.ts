@@ -496,6 +496,31 @@ describe('markdown', () => {
   })
 
   it.each([
+    ['in a sentence', '甲[^note]乙', false],
+    ['bold', '[^1]', true],
+    ['after a backslash', 'a\\[^1]', false],
+  ])('keeps text that looks like a reference %s through export', async (_name, value, bold) => {
+    const { editor } = mountEditor()
+    editor.update(() => {
+      const node = $createTextNode(value)
+      if (bold)
+        node.toggleFormat('bold')
+      $getRoot().clear().append($createParagraphNode().append(node))
+    }, { discrete: true })
+    await flushPromises()
+    await importMarkdown(editor, exportMarkdown(editor))
+    expect(refs(editor)).toEqual([])
+    expect(documentText(editor)).toBe(value)
+    expect(texts(editor).every(node => (node.format === 1) === bold)).toBe(true)
+  })
+
+  it('writes inline code that looks like a reference as typed', async () => {
+    const { editor } = mountEditor()
+    await importMarkdown(editor, '`[^1]`')
+    expect(exportMarkdown(editor)).toBe('`[^1]`')
+  })
+
+  it.each([
     ['a heading', '# 標[^1]', 'heading'],
     ['a list', '- 項[^1]', 'listitem'],
     ['an alert', '> [!NOTE]\n> 提示[^1]', 'alert-quote'],

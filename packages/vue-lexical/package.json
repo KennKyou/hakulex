@@ -40,18 +40,18 @@
     "dev:build": "vite build --watch"
   },
   "peerDependencies": {
-    "lexical": "^0.53.0",
+    "lexical": "^0.54.0",
     "vue": "^3.5.0"
   },
   "dependencies": {
-    "@lexical/extension": "^0.53.0",
-    "@lexical/history": "^0.53.0",
-    "@lexical/link": "^0.53.0",
-    "@lexical/list": "^0.53.0",
-    "@lexical/markdown": "^0.53.0",
-    "@lexical/rich-text": "^0.53.0",
-    "@lexical/text": "^0.53.0",
-    "@lexical/utils": "^0.53.0"
+    "@lexical/extension": "^0.54.0",
+    "@lexical/history": "^0.54.0",
+    "@lexical/link": "^0.54.0",
+    "@lexical/list": "^0.54.0",
+    "@lexical/markdown": "^0.54.0",
+    "@lexical/rich-text": "^0.54.0",
+    "@lexical/text": "^0.54.0",
+    "@lexical/utils": "^0.54.0"
   },
   "publishConfig": {
     "access": "public",
@@ -65,6 +65,6 @@
     "types": "./dist/index.d.ts"
   },
   "devDependencies": {
-    "lexical": "^0.53.0"
+    "lexical": "^0.54.0"
   }
 }

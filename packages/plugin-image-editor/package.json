@@ -64,6 +64,6 @@
     "types": "./dist/index.d.ts"
   },
   "devDependencies": {
-    "lexical": "^0.53.0"
+    "lexical": "^0.54.0"
   }
 }

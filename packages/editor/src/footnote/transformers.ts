@@ -17,6 +17,11 @@ const REFERENCE = String.raw`(?<!\\)(?:^\[\^(${IDENTIFIER})\](?![:(])|(?<=.)\[\^
 
 export const FOOTNOTE_REFERENCE_SYNTAX = new RegExp(String.raw`(?<!\\)\[\^${IDENTIFIER}\]`, 'u')
 export const FOOTNOTE_DEFINITION_SYNTAX = new RegExp(String.raw`^\[\^(${IDENTIFIER})\]:[\t ]+(\S.*)$`, 'mu')
+// The `[` of text that would read back as a reference. Lexical escapes a `[` only
+// where CommonMark would read a link, so `[^1]` typed as text is escaped here.
+// A backslash before it in the text is written as `\\`, which escapes nothing.
+const LITERAL_REFERENCE = new RegExp(String.raw`\[\^${IDENTIFIER}\]`, 'u')
+const LITERAL_REFERENCE_OPENER = new RegExp(String.raw`\[(?=\^${IDENTIFIER}\])`, 'gu')
 
 /**
  * `[^1]`. While typing, only numbers: `[^abc]` is at least as likely to be about
@@ -31,9 +36,17 @@ export const FOOTNOTE_REFERENCE: TextMatchTransformer = {
   replace: (textNode, match) => {
     textNode.replace($createFootnoteNode(match[1] ?? match[2]))
   },
-  export: node => ($isFootnoteNode(node)
-    ? node.getTextContent()
-    : null),
+  export: (node, _exportChildren, exportFormat) => {
+    if ($isFootnoteNode(node))
+      return node.getTextContent()
+    // Plain text only: inline code keeps its text as typed, and other text nodes have
+    // transformers of their own.
+    if ($isTextNode(node) && node.getType() === 'text' && !node.hasFormat('code')
+      && LITERAL_REFERENCE.test(node.getTextContent())) {
+      return exportFormat(node, node.getTextContent()).replace(LITERAL_REFERENCE_OPENER, '\\[')
+    }
+    return null
+  },
 }
 
 /**

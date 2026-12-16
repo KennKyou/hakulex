@@ -37,7 +37,7 @@
     "dev:build": "vite build --watch"
   },
   "peerDependencies": {
-    "lexical": "^0.53.0",
+    "lexical": "^0.54.0",
     "vue": "^3.5.0"
   },
   "dependencies": {
@@ -57,8 +57,8 @@
   "devDependencies": {
     "@hakulex/editor": "workspace:*",
     "@hakulex/litexml": "workspace:*",
-    "@lexical/rich-text": "^0.53.0",
-    "@lexical/selection": "^0.53.0",
-    "@lexical/utils": "^0.53.0"
+    "@lexical/rich-text": "^0.54.0",
+    "@lexical/selection": "^0.54.0",
+    "@lexical/utils": "^0.54.0"
   }
 }

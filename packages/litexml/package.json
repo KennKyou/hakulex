@@ -49,7 +49,7 @@
     "dev:build": "vite build --watch"
   },
   "peerDependencies": {
-    "lexical": "^0.53.0"
+    "lexical": "^0.54.0"
   },
   "dependencies": {
     "linkedom": "^0.18.14"
@@ -76,6 +76,6 @@
     "types": "./dist/index-node.d.ts"
   },
   "devDependencies": {
-    "lexical": "^0.53.0"
+    "lexical": "^0.54.0"
   }
 }
