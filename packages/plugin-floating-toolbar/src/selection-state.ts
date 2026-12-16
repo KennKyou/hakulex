@@ -70,13 +70,14 @@ export function $clearFormatting(selection: RangeSelection) {
 
 /**
  * Turns what people type into a link target:
- * keeps explicit schemes, `a@b.c` → `mailto:`, anything else gets `https://`.
+ * keeps explicit schemes and links within the site (`/docs/a`, `./next`, `../faq`, `#anchor`,
+ * `?query`), `a@b.c` → `mailto:`, anything else gets `https://`.
  */
 export function normalizeUrl(input: string): string {
   const value = input.trim()
   if (!value)
     return ''
-  if (/^[a-z][a-z\d+\-.]*:/i.test(value))
+  if (/^[a-z][a-z\d+\-.]*:/i.test(value) || /^(?:\/(?!\/)|\.\.?\/|[#?])/.test(value))
     return value
   if (/^[^\s@/]+@[^\s/@][^\s./@]*\.[^\s/@]+$/.test(value))
     return `mailto:${value}`

@@ -8,10 +8,14 @@
 
 - **renderer**：有區塊 ID（編輯器的 `@hakulex/plugin-block-id` 存在 `$.blockId`）的標題，多輸出一個 `<span id="block-<區塊 ID>" class="hlx-block-anchor" aria-hidden="true">`，放在標題最前面。標題改名後文字 slug 會變，但 `#block-<區塊 ID>` 不變，可以當作長期連結。標題本身的 `id`（文字 slug）和左側的錨點連結都照舊，舊連結不受影響。區塊 ID 只接受 1–64 個英數字、`_`、`-`；同一份文件裡重複的區塊 ID 只有第一個輸出；`headingIds: false` 時不輸出。新增匯出 `blockAnchorId(node)`，`RenderContext` 多了可省略的 `blockAnchorId(node)` 給自訂 renderer 用。
 - **renderer**：匯出 `validateHref(href)`（`validateUrl` 接受的之外，也接受站內路徑、相對路徑、`#錨點`、`?查詢`）與 `isSiteHref(href)`（沒有自己的協定或主機、留在同一個網站的 href）。
+- **editor**：工具列、浮動工具列和連結面板的網址欄接受站內路徑（`/docs/banner`、`./next`、`../faq`、`#錨點`、`?查詢`），照作者輸入的存下來。以前開頭的 `/` 會被去掉並補上 `https://`，`/website/banner` 會變成 `https://website/banner`。新增並從 `@hakulex/editor` 匯出 `validateLinkTarget(href)`（完整網址加上站內路徑，但不把 `hello` 這種單字當相對路徑），外掛的 `validate-url` 換成它就能輸入站內路徑；繼續用 `validateUrl` 時，站內路徑會顯示錯誤。編輯器核心的 `TOGGLE_LINK_COMMAND` 與「選取文字後貼上網址」改用同一套判斷（再加上 `doc:` 連結），所以貼上 `/docs/a` 也會變成連結。連結面板的網址欄從 `type="url"` 改成 `type="text"`（瀏覽器不把 `/docs/a` 當網址，會擋下表單）。連結原本的網址沒改時不再檢查，只改文字一定存得了。
+- **editor**：`RichEditor` 新增 `docLinks`，讓連結指向網站的文件 ID。作者在網址欄輸入文字時列出網站符合的文件（`search(query)`），選到的存成 `doc:<文件 ID>` 或 `doc:<文件 ID>#<區塊 ID>`；`resolve(ref)`（選填）讓連結面板顯示連到哪篇，並用網站的網址開啟、複製。工具列、浮動工具列、連結面板都支援，網址欄是可用方向鍵操作的 combobox。匯出 `DocLinkSettings`、`DocLinkTarget`、`ResolvedDocLink`、`DocLinkSettingsKey`、`useDocLinkSettings`、`useDocLinkSearch`、`DocLinkSuggestions`、`docLinkFieldAttrs`、`docLinkHref`、`looksLikeAddress`，以及 renderer 的 `formatDocHref`、`parseDocHref`、`validateHref`、`isSiteHref`。沒有 `docLinks` 時畫面和以前一樣。
+- **renderer**：`RichRenderer` 新增 `resolveDocLink`（`renderDocument` 的 `RenderOptions` 也有），把 `doc:` 連結換成讀者點的網址；回傳 `null` 或沒給時只顯示文字，回傳的網址一樣經過 `validateHref` 檢查。`RenderContext` 多了可省略的 `resolveHref(href)` 給自訂的連結 renderer 用。匯出 `DOC_LINK_SCHEME`、`formatDocHref`、`parseDocHref`、`resolveHref`、`validateLinkTarget`、`extractDocLinks(doc)`（列出文件裡所有的 `doc:` 連結，含巢狀內容）與型別 `DocLinkRef`、`DocLinkResolver`。
+- **plugin-link-edit**：連到文件的連結顯示文件圖示與網站給的標題和網址；文件不在時顯示「找不到這份文件」，開啟和複製停用。⌘ 點擊連結改用存下來的網址（文件連結經由 `resolve`），不再用編輯器 DOM 上被 Lexical 換成 `about:blank` 的 href。
 
 ### 修正
 
-- **renderer**：`link`、`autolink` 的站內連結不再變成純文字。以前只有 http(s)、mailto、tel 的完整網址會輸出 `<a>`，`/website/banner`、`./next`、`../faq`、`#忘記密碼`、`?page=2` 都變成 `<span>`；現在會輸出 `<a>`，站內連結不加 `rel`（保留 referrer），離站連結（包括 `//example.com` 這種）照舊加 `rel="noopener noreferrer"`。`javascript:`、`data:`、`vbscript:`、`file:` 等協定仍然擋下，夾 tab、換行、前導空白或控制字元的寫法也一樣，空白的網址也不輸出連結。完整網址的輸出和以前一模一樣。編輯器的連結編輯框仍用 `validateUrl`，作者在編輯器裡還是只能輸入完整網址。
+- **renderer**：`link`、`autolink` 的站內連結不再變成純文字。以前只有 http(s)、mailto、tel 的完整網址會輸出 `<a>`，`/website/banner`、`./next`、`../faq`、`#忘記密碼`、`?page=2` 都變成 `<span>`；現在會輸出 `<a>`，站內連結不加 `rel`（保留 referrer），離站連結（包括 `//example.com` 這種）照舊加 `rel="noopener noreferrer"`。`javascript:`、`data:`、`vbscript:`、`file:` 等協定仍然擋下，夾 tab、換行、前導空白或控制字元的寫法也一樣，空白的網址也不輸出連結。完整網址的輸出和以前一模一樣。
 
 ## 0.6.0 - 2026-12-16
 

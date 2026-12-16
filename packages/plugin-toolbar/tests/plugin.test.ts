@@ -10,7 +10,7 @@ import {
   $isRangeSelection,
   $selectAll,
 } from 'lexical'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 import { ToolbarPlugin } from '../src'
 
@@ -282,6 +282,30 @@ describe('link', () => {
     expect(bar()!.querySelector('form')).toBeNull()
     expect(linked(editor)).toBe(false)
     expect(document.activeElement).toBe(dom(editor))
+  })
+
+  it('links a document the site lists by ID', async () => {
+    const search = vi.fn(() => [
+      { docId: 'd-faq', title: '常見問題', detail: '/faq' },
+    ])
+    const { editor } = mountWithToolbar({
+      docLinks: { search },
+    })
+    await withParagraphs(editor, 'x')
+    await selectAll(editor)
+    await click('連結')
+    input().value = '常見'
+    input().dispatchEvent(new Event('input', { bubbles: true }))
+    await new Promise(resolve => setTimeout(resolve, 150))
+    await flushPromises()
+    expect(search).toHaveBeenCalledWith('常見')
+    bar()!.querySelector<HTMLElement>('[role="option"]')!.click()
+    await flushPromises()
+    expect(bar()!.querySelector('form')).toBeNull()
+    expect(editor.getEditorState().read(() => {
+      const parent = $getRoot().getAllTextNodes()[0]!.getParent()
+      return $isLinkNode(parent) && parent.getURL()
+    })).toBe('doc:d-faq')
   })
 })
 

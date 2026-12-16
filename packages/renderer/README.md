@@ -36,6 +36,18 @@ import { article } from './documents'
 ## 連結與錨點
 
 - 連結：http(s)、mailto、tel 的完整網址，以及站內路徑（`/docs/a`、`./next`、`../faq`）、`#錨點`、`?查詢` 都會輸出 `<a>`。其他協定（例如 `javascript:`）只顯示文字。離站連結加 `rel="noopener noreferrer"`，站內連結不加。
+- 連到文件（`doc:` 連結）：編輯器可以用文件 ID 存連結，寫成 `doc:<文件 ID>` 或 `doc:<文件 ID>#<區塊 ID>`。網站用 `resolve-doc-link` 把它換成讀者點的網址；文件不在了就回傳 `null`，連結只顯示文字。沒給 `resolve-doc-link` 時，`doc:` 連結也只顯示文字。回傳的網址一樣會經過檢查，回傳 `javascript:` 之類的不會變成連結。`extractDocLinks(doc)` 列出一份文件裡所有的 `doc:` 連結（包括巢狀內容裡的），可以拿來檢查死連結或建立反向連結。
+
+  ```vue
+  <RichRenderer
+    :value="article"
+    :resolve-doc-link="({ docId, blockId }) => {
+      const path = pathOf(docId) // 你的網站：文件 ID → 路徑，找不到時回傳 undefined
+      return path ? `${path}${blockId ? `#block-${blockId}` : ''}` : null
+    }"
+  />
+  ```
+
 - 標題錨點：標題的 `id` 是文字 slug（`忘記密碼`、重名時 `注意事項-2`）。有區塊 ID 的標題另外在最前面放一個 `<span id="block-<區塊 ID>">`，標題改名後仍然有效，適合用在要長期保存的連結。用 `:has(> .hlx-block-anchor:target)` 可以替被指到的標題加樣式。`:heading-ids="false"` 時兩種都不輸出。
 
 ## 語言

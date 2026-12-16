@@ -5,7 +5,7 @@ import type { ImageEditPrivacy, ImageTools } from './image/editor-registry'
 import type { PickImages, UploadImage } from './image/types'
 import type { UploadFile, UploadVideo } from './media/types'
 import type { EditorNode } from './nodes'
-import { validateUrl } from '@hakulex/renderer'
+import { parseDocHref, validateLinkTarget } from '@hakulex/renderer'
 import {
   CheckListPlugin,
   LinkPlugin,
@@ -132,6 +132,14 @@ function transformersFor(nodes: EditorNode[]): Transformer[] {
     || transformer.dependencies.every(dependency => registered.has(dependency.getType())))
 }
 
+/**
+ * What a link may point to, from a toolbar or a pasted address: a full URL, a link within the
+ * site written as one (`/docs/a`, `../faq`, `#anchor`), or a document by ID (`doc:<id>`).
+ */
+function isLinkTarget(url: string): boolean {
+  return validateLinkTarget(url) || !!parseDocHref(url)
+}
+
 /** The plugins every editing surface has: the outer editor, and each editor inside it. */
 export const EditorCorePlugins = defineComponent({
   name: 'EditorCorePlugins',
@@ -148,7 +156,7 @@ export const EditorCorePlugins = defineComponent({
       h(SharedHistoryPlugin, { history: core.history }),
       h(ListPlugin),
       h(CheckListPlugin),
-      h(LinkPlugin, { validateUrl }),
+      h(LinkPlugin, { validateUrl: isLinkTarget }),
       h(AutoLinkPlugin),
       h(MarkdownPastePlugin, { nodes: props.nodes }),
       h(ClickBelowPlugin),

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { EditorVariant } from '@hakulex/editor'
 import type { SerializedEditorState } from 'lexical'
-import { RichEditor, validateUrl } from '@hakulex/editor'
+import { RichEditor, validateLinkTarget } from '@hakulex/editor'
 import { BlockHandlePlugin } from '@hakulex/plugin-block-handle'
 import { FloatingToolbarPlugin } from '@hakulex/plugin-floating-toolbar'
 import { LinkEditPlugin } from '@hakulex/plugin-link-edit'
@@ -18,13 +18,13 @@ const value = defineModel<SerializedEditorState | null>()
 <template>
   <div class="sample-editor">
     <RichEditor v-model="value" :variant="variant" :color-scheme="siteScheme">
-      <FloatingToolbarPlugin :validate-url="validateUrl" />
-      <LinkEditPlugin :validate-url="validateUrl" />
+      <FloatingToolbarPlugin :validate-url="validateLinkTarget" />
+      <LinkEditPlugin :validate-url="validateLinkTarget" />
       <SlashMenuPlugin />
       <MentionMenuPlugin />
       <template #nested>
-        <FloatingToolbarPlugin :validate-url="validateUrl" />
-        <LinkEditPlugin :validate-url="validateUrl" />
+        <FloatingToolbarPlugin :validate-url="validateLinkTarget" />
+        <LinkEditPlugin :validate-url="validateLinkTarget" />
         <SlashMenuPlugin />
         <MentionMenuPlugin />
       </template>

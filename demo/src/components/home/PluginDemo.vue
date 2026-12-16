@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { SerializedEditorState } from 'lexical'
-import { RichEditor, validateUrl } from '@hakulex/editor'
+import { RichEditor, validateLinkTarget } from '@hakulex/editor'
 import { BlockHandlePlugin } from '@hakulex/plugin-block-handle'
 import { FloatingToolbarPlugin } from '@hakulex/plugin-floating-toolbar'
 import { SlashMenuPlugin } from '@hakulex/plugin-slash-menu'
@@ -140,9 +140,9 @@ const files = computed(() => {
     <div class="plugin-demo-editor">
       <RichEditor v-model="doc" :color-scheme="siteScheme" placeholder="開始輸入…">
         <template v-if="on.toolbar" #toolbar>
-          <ToolbarPlugin :validate-url="validateUrl" />
+          <ToolbarPlugin :validate-url="validateLinkTarget" />
         </template>
-        <FloatingToolbarPlugin v-if="on.floating" :validate-url="validateUrl" />
+        <FloatingToolbarPlugin v-if="on.floating" :validate-url="validateLinkTarget" />
         <SlashMenuPlugin v-if="on.slash" />
         <BlockHandlePlugin v-if="on.handle" />
       </RichEditor>

@@ -21,7 +21,7 @@ import { normalizePoll } from './poll'
 import { normalizeSnippetFiles } from './snippet'
 import { renderSteps } from './steps'
 import { renderText } from './text'
-import { isSiteHref, validateHref } from './url'
+import { isSiteHref, resolveHref } from './url'
 import ChartView from './views/ChartView.vue'
 import ChatView from './views/ChatView.vue'
 import CodeBlockView from './views/CodeBlockView.vue'
@@ -96,15 +96,21 @@ function renderLink(node: SerializedNode, ctx: RenderContext): VNodeChild {
     ? node.url
     : ''
   // Stored content is untrusted: re-check the URL instead of relying on the editor.
-  // Links within the site (`/docs/a`, `#section`) are kept; other schemes are not.
-  // An autolink the author removed stays as text.
-  if (node.isUnlinked === true || !validateHref(url))
+  // Links within the site (`/docs/a`, `#section`) are kept; other schemes are not. A link to a
+  // document by ID takes the address the site gives it. An autolink the author removed stays
+  // as text, and so does a link to a document the site no longer has.
+  const href = node.isUnlinked === true
+    ? undefined
+    : ctx.resolveHref
+      ? ctx.resolveHref(url)
+      : resolveHref(url)
+  if (!href)
     return h('span', children)
   return h('a', {
     class: contentTheme.link,
-    href: url,
+    href,
     // The site's own pages keep their referrer; other sites get neither it nor `opener`.
-    rel: isSiteHref(url)
+    rel: isSiteHref(href)
       ? undefined
       : 'noopener noreferrer',
     target: node.target === '_blank'
