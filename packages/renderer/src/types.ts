@@ -44,6 +44,11 @@ export interface RenderContext {
    * as `validateHref` does. Optional, so a context built by hand without it still type-checks.
    */
   resolveHref?: (href: string) => string | undefined
+  /**
+   * The icon to show before a link to `href`, from `RenderOptions.linkIcon`, already checked:
+   * undefined for links within the site and when there is none. Optional, as resolveHref is.
+   */
+  linkIcon?: (href: string) => string | undefined
 }
 
 /** Renders one node type. Return null to render nothing. */

@@ -112,6 +112,27 @@ export function parseDocHref(href: string): DocLinkRef | null {
 export type DocLinkResolver = (ref: DocLinkRef) => string | null | undefined
 
 /**
+ * The picture shown before a link to another site, usually that site's icon: given the link's
+ * address and its host name, return an image URL, or null for none. Called only for links that
+ * leave the site. The site serves the pictures itself (fetched when it is built, say), so readers
+ * ask no one else for them.
+ */
+export type LinkIconResolver = (href: string, host: string) => string | null | undefined
+
+/** The host name of an http(s) address, or undefined. */
+export function linkHost(href: string): string | undefined {
+  try {
+    const url = new URL(href)
+    return url.protocol === 'http:' || url.protocol === 'https:'
+      ? url.hostname
+      : undefined
+  }
+  catch {
+    return undefined
+  }
+}
+
+/**
  * The address a stored href takes on the page: itself when `validateHref` allows it, what
  * `resolveDocLink` gives for a `doc:` link, or undefined when there is nothing safe to link to.
  */

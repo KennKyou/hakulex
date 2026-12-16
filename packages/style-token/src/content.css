@@ -343,6 +343,16 @@
   transition: color 0.2s ease, text-decoration-color 0.2s ease;
 }
 
+.hlx-root .hlx-link-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-inline-end: 0.25em;
+  border-radius: 2px;
+  vertical-align: -0.125em;
+  object-fit: contain;
+}
+
 .hlx-root .hlx-link:hover {
   text-decoration-color: var(--hlx-color-link);
 }

@@ -6,6 +6,7 @@
 
 ### 新增
 
+- **renderer**：`RichRenderer` 新增 `linkIcon(href, host)`（`renderDocument` 的 `RenderOptions` 也有），讓網站在連到其他網站的連結前面放一個 icon，通常是該網站的 favicon：回傳圖片網址（經過 `isSafeImageSrc` 檢查）或 `null`。只對離站連結呼叫，站內路徑、`#錨點`、`doc:` 連結不受影響；輸出 `<img class="hlx-link-icon" alt="" width="16" height="16" loading="lazy" aria-hidden="true">`，放在連結文字前面。圖片由網站自己提供（例如建置時抓好存成自己的檔案），讀者不會向第三方 favicon 服務或被連到的網站送出請求。沒給時和以前一樣只有文字。新增匯出 `linkHost(href)` 與型別 `LinkIconResolver`；`RenderContext` 多了可省略的 `linkIcon(href)` 給自訂的連結 renderer 用。
 - **renderer／editor／litexml**：對話區塊可以選擇從左邊或右邊開始。節點多了可省略的 `start: 'left' | 'right'`：第一則訊息放在這一邊，其餘訊息跟著左右鏡像（誰是氣泡、誰顯示名字不變）。沒有 `start` 時和以前一樣（使用者與助理：使用者在右；使用者之間：第二位在右）。編輯器的對話對話框多了「從哪邊開始」，沒選過時顯示目前第一則訊息所在的那一邊，選了才存。LiteXML 讀寫 `<chat start="right">`。新增匯出 `chatSides(chat)` 與型別 `ChatStart`。
 - **renderer**：檔案區塊（附件）前面的 icon 依檔案格式顯示 Material Icon Theme 的彩色 icon：PDF、Word、試算表（xlsx／csv）、簡報、壓縮檔、圖片、SVG、影片、音訊、字型、EPUB、字幕、程式碼檔（沿用程式碼片段的對照表）等。先看 `ext`，再看檔名的副檔名、MIME 類型；都對不上時維持原本的線條 icon。renderer 與編輯器（共用 `FileView`）都適用，行內附件也一樣。新增匯出 `attachmentIcon(file)`、`attachmentIconName(file)`；新的 class `.hlx-file-icon--format` 保留 icon 自己的顏色。只打包用到的 icon（`scripts/build-file-icons.mjs` 從對照表產生）。
 
