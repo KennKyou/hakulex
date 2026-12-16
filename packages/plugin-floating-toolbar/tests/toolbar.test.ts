@@ -362,6 +362,12 @@ describe('normalizeUrl', () => {
     ['mailto:x@y.z', 'mailto:x@y.z'],
     ['someone@example.com', 'mailto:someone@example.com'],
     ['//cdn.example.com', 'https://cdn.example.com'],
+    ['/website/banner', '/website/banner'],
+    [' ../faq ', '../faq'],
+    ['./next', './next'],
+    ['#圖片規格', '#圖片規格'],
+    ['?tab=2', '?tab=2'],
+    ['doc:abc#b1', 'doc:abc#b1'],
     ['javascript:alert(1)', 'javascript:alert(1)'],
     ['   ', ''],
   ])('%j → %j', (input, expected) => {

@@ -7,6 +7,8 @@ import {
   $createParagraphNode,
   $createTextNode,
   $getRoot,
+  $getSelection,
+  $isRangeSelection,
   $selectAll,
 } from 'lexical'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -222,4 +224,41 @@ it('re-renders after async props without losing the editor', async () => {
   const wrapper = mountEditor({ placeholder: 'Write' })
   await nextTick()
   expect(wrapper.find('[data-lexical-placeholder]').text()).toBe('Write')
+})
+
+describe('link targets the editor takes', () => {
+  async function linkSelection(url: string) {
+    const wrapper = mount(RichEditor, { attachTo: document.body })
+    const editor = (wrapper.vm as unknown as { editor: LexicalEditor }).editor
+    editor.update(() => {
+      $getRoot().clear().append($createParagraphNode().append($createTextNode('字')))
+      $getRoot().selectStart()
+      const selection = $getSelection()
+      if ($isRangeSelection(selection))
+        selection.focus.set(selection.anchor.key, 1, 'text')
+    }, { discrete: true })
+    editor.update(() => {
+      editor.dispatchCommand(TOGGLE_LINK_COMMAND, url)
+    }, { discrete: true })
+    const linked = editor.getEditorState().read(() => {
+      const parent = $getRoot().getAllTextNodes()[0]!.getParent()
+      return $isLinkNode(parent)
+        ? parent.getURL()
+        : null
+    })
+    wrapper.unmount()
+    return linked
+  }
+
+  it.each([
+    ['https://example.com/', 'https://example.com/'],
+    ['/website/banner', '/website/banner'],
+    ['../faq', '../faq'],
+    ['#anchor', '#anchor'],
+    ['doc:d-faq#b1', 'doc:d-faq#b1'],
+    ['javascript:alert(1)', null],
+    ['hello', null],
+  ])('%s → %s', async (url, expected) => {
+    expect(await linkSelection(url)).toBe(expected)
+  })
 })

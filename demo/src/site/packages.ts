@@ -32,7 +32,7 @@ export interface PackageEntry {
 const validateUrl: PropDoc = {
   name: 'validateUrl',
   type: '(url: string) => boolean',
-  description: '在連結進入編輯器前檢查網址，不通過時顯示錯誤。',
+  description: '在連結進入編輯器前檢查網址，不通過時顯示錯誤。傳 validateLinkTarget 可以讓作者輸入站內路徑（/docs/a、../faq、#錨點）；從 docLinks 清單選的文件不經過它。',
 }
 
 const LITEXML_SAMPLE = `<doc>

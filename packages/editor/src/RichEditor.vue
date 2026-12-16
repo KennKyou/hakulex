@@ -3,6 +3,7 @@ import type { LinkCardSettings } from '@hakulex/renderer'
 import type { ColorScheme, EditorVariant, ThemeTokens } from '@hakulex/style-token'
 import type { InitialConfig } from '@hakulex/vue-lexical'
 import type { EditorState, LexicalEditor, SerializedEditorState } from 'lexical'
+import type { DocLinkSettings } from './doc-links'
 import type { ImageEditPrivacy } from './image/editor-registry'
 import type { PickImages, UploadImage } from './image/types'
 import type { UploadFile, UploadVideo } from './media/types'
@@ -12,6 +13,7 @@ import { ROOT_CLASS, themeStyle } from '@hakulex/style-token'
 import { ContentEditable, LexicalComposer } from '@hakulex/vue-lexical'
 import { createEmptyHistoryState } from '@lexical/history'
 import { computed, provide, shallowRef } from 'vue'
+import { DocLinkSettingsKey } from './doc-links'
 import { EditorCoreKey, EditorCorePlugins } from './EditorCorePlugins'
 import { EditorModelPlugin } from './EditorModelPlugin'
 import { createImageTools } from './image/editor-registry'
@@ -74,6 +76,12 @@ const props = withDefaults(defineProps<{
    * providers, routes their requests, or turns fetching off with `enabled: false`.
    */
   linkCards?: LinkCardSettings
+  /**
+   * Lets links point to the site's own documents by ID: the link fields list the documents
+   * that match what the author types, and a chosen one is stored as `doc:<docId>` (with
+   * `#<blockId>` for a block in it). The site turns that into an address as it renders.
+   */
+  docLinks?: DocLinkSettings
 }>(), {
   variant: 'article',
   colorScheme: 'light',
@@ -91,6 +99,7 @@ const props = withDefaults(defineProps<{
   uploadFile: undefined,
   allowDynamicUrl: undefined,
   linkCards: undefined,
+  docLinks: undefined,
 })
 
 const emit = defineEmits<{
@@ -113,6 +122,7 @@ const themeVars = computed(() => themeStyle(props.theme))
 provideEditorTheme(() => ({ variant: props.variant, colorScheme: props.colorScheme, style: themeVars.value }))
 // Read by every card, in nested content too.
 provide(LinkCardSettingsKey, () => props.linkCards)
+provide(DocLinkSettingsKey, () => props.docLinks)
 provide(EditorCoreKey, {
   history: createEmptyHistoryState(),
   uploadImage: () => props.uploadImage,

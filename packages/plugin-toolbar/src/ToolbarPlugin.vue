@@ -2,7 +2,7 @@
 import type { BlockType } from '@hakulex/editor'
 import type { EditorState, LexicalEditor, RangeSelection, TextFormatType } from 'lexical'
 import type { Component } from 'vue'
-import { $canTurnBlock, $getBlockType, $selectionBlockKeys, $turnBlocksInto, TURNABLE_BLOCK_TYPES, useEditorTheme } from '@hakulex/editor'
+import { $canTurnBlock, $getBlockType, $selectionBlockKeys, $turnBlocksInto, docLinkFieldAttrs, docLinkHref, DocLinkSuggestions, parseDocHref, TURNABLE_BLOCK_TYPES, useDocLinkSearch, useEditorTheme } from '@hakulex/editor'
 import { normalizeUrl } from '@hakulex/plugin-floating-toolbar'
 import { builtinSlashItems } from '@hakulex/plugin-slash-menu'
 import { useLexicalComposer, useLexicalEditable, useLexicalRegister } from '@hakulex/vue-lexical'
@@ -31,10 +31,14 @@ import {
   DropdownMenuRoot,
   DropdownMenuTrigger,
 } from 'reka-ui'
-import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useId, useTemplateRef } from 'vue'
 
 const props = defineProps<{
-  /** Rejects link targets before they reach the editor; shows an error instead. */
+  /**
+   * Rejects link targets before they reach the editor; shows an error instead. Pass
+   * `validateLinkTarget` to also allow links within the site (`/docs/a`, `../faq`, `#anchor`).
+   * A document chosen from `<RichEditor :doc-links>`, and an address left as it was, skip it.
+   */
   validateUrl?: (url: string) => boolean
 }>()
 
@@ -247,6 +251,13 @@ const linkDraft = shallowRef('')
 const linkError = shallowRef(false)
 let savedSelection: RangeSelection | null = null
 
+// With `<RichEditor :doc-links>`, words typed in the address field look up the site's documents.
+const docList = `${useId()}-docs`
+const docSearch = useDocLinkSearch(() => (linkOpen.value ? linkDraft.value : ''), target => applyLink(docLinkHref(target)))
+const docFieldAttrs = computed(() => (docSearch.enabled()
+  ? docLinkFieldAttrs(docList, docSearch.results.value, docSearch.active.value)
+  : {}))
+
 function openLink() {
   active.value.getEditorState().read(() => {
     const selection = $getSelection()
@@ -290,7 +301,9 @@ function submitLink() {
       closeLink()
     return
   }
-  if (props.validateUrl && !props.validateUrl(url)) {
+  const unchanged = url === state.value.linkUrl
+  const fromSite = docSearch.enabled() && !!parseDocHref(url)
+  if (!unchanged && !fromSite && props.validateUrl && !props.validateUrl(url)) {
     linkError.value = true
     return
   }
@@ -418,13 +431,16 @@ function submitLink() {
         class="hlx-fixed-toolbar-input"
         type="text"
         inputmode="url"
-        placeholder="貼上或輸入網址"
+        :placeholder="docSearch.enabled() ? '貼上網址，或輸入文件標題' : '貼上或輸入網址'"
         aria-label="網址"
         :aria-invalid="linkError"
         spellcheck="false"
         autocomplete="off"
+        v-bind="docFieldAttrs"
         @input="linkError = false"
+        @keydown="docSearch.onKeyDown"
       >
+      <DocLinkSuggestions :id="docList" :results="docSearch.results.value" :active="docSearch.active.value" @pick="docSearch.choose" />
       <button type="submit" class="hlx-fixed-toolbar-button" aria-label="套用連結" title="套用 (Enter)">
         <Check :size="16" :stroke-width="2" />
       </button>

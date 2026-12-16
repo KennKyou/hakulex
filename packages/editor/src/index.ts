@@ -11,6 +11,9 @@ export {
   $turnBlocksInto,
   TURNABLE_BLOCK_TYPES,
 } from './blocks/operations'
+export { default as DocLinkSuggestions } from './components/DocLinkSuggestions.vue'
+export type { DocLinkSettings, DocLinkTarget, ResolvedDocLink } from './doc-links'
+export { docLinkFieldAttrs, docLinkHref, DocLinkSettingsKey, looksLikeAddress, useDocLinkSearch, useDocLinkSettings } from './doc-links'
 export { FOOTNOTE_DEFINITION, FOOTNOTE_REFERENCE } from './footnote/transformers'
 export type {
   GpsInfo,
@@ -169,7 +172,8 @@ export type { EditorThemeState } from './theme-context'
 export { provideEditorTheme, useEditorTheme } from './theme-context'
 export { ALERT, ANGLE_LINK, builtinTransformers, CHAT, CODE_BLOCK, CODE_SNIPPET, CONTAINER, EMBED, GALLERY, GRID, HORIZONTAL_RULE, NESTED_DOC, STEPS, TABLE } from './transformers'
 export { $prepareStoredNodes, serializeEditorState } from './unknown/document'
-export { validateUrl } from '@hakulex/renderer'
+export type { DocLinkRef } from '@hakulex/renderer'
+export { formatDocHref, isSiteHref, parseDocHref, validateHref, validateLinkTarget, validateUrl } from '@hakulex/renderer'
 // For plugins that turn links into cards: which addresses a source knows, with the site's settings.
 export { LinkCardSettingsKey, matchLinkCard } from '@hakulex/renderer'
 export type { LinkCardProvider, LinkCardSettings } from '@hakulex/renderer'

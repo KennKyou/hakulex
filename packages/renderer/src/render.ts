@@ -1,12 +1,14 @@
 import type { VNodeChild } from 'vue'
 import type { RendererMessages } from './messages/types'
 import type { NodeRenderer, RenderContext, SerializedDocument, SerializedNode } from './types'
+import type { DocLinkResolver } from './url'
 import { Fragment, h } from 'vue'
 import { builtinRenderers } from './builtin'
 import { collectFootnotes } from './footnote'
 import { zhTW } from './messages/zh-TW'
 import { blockAnchorId, createSlugger } from './slug'
 import { toRenderableTree } from './unknown'
+import { resolveHref } from './url'
 
 export interface RenderOptions {
   /** Added to (and overriding) `builtinRenderers`, keyed by node type. */
@@ -21,6 +23,11 @@ export interface RenderOptions {
    * Traditional Chinese when left out.
    */
   messages?: RendererMessages
+  /**
+   * Turns a link to a document by ID (`doc:<docId>`, `doc:<docId>#<blockId>`) into the address
+   * readers follow. Without it, or when it returns nothing, such a link shows as plain text.
+   */
+  resolveDocLink?: DocLinkResolver
 }
 
 const warned = new Set<string>()
@@ -73,6 +80,7 @@ export function renderDocument(doc: SerializedDocument, options: RenderOptions =
       footnotes,
       once,
       messages,
+      resolveHref: href => resolveHref(href, options.resolveDocLink),
     }
     // Types come from stored content: `constructor` is not a renderer.
     const renderer = Object.hasOwn(renderers, node.type)

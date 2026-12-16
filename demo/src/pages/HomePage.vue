@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { SerializedEditorState } from 'lexical'
-import { RichEditor, validateUrl } from '@hakulex/editor'
+import { RichEditor, validateLinkTarget } from '@hakulex/editor'
 import { FloatingToolbarPlugin } from '@hakulex/plugin-floating-toolbar'
 import { SlashMenuPlugin } from '@hakulex/plugin-slash-menu'
 import { ToolbarPlugin } from '@hakulex/plugin-toolbar'
@@ -71,9 +71,9 @@ const nodeGroups = nodeCategories.map(category => ({
           </div>
           <RichEditor v-model="doc" :color-scheme="siteScheme" placeholder="開始輸入…">
             <template #toolbar>
-              <ToolbarPlugin :validate-url="validateUrl" />
+              <ToolbarPlugin :validate-url="validateLinkTarget" />
             </template>
-            <FloatingToolbarPlugin :validate-url="validateUrl" />
+            <FloatingToolbarPlugin :validate-url="validateLinkTarget" />
             <SlashMenuPlugin />
           </RichEditor>
         </div>

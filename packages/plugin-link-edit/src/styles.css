@@ -125,13 +125,13 @@
   gap: 4px;
 }
 
-.hlx-link-panel-field > span {
+.hlx-link-panel-field > span:not(.hlx-link-panel-combo) {
   color: var(--hlx-color-text-secondary);
   font-size: 12px;
   font-weight: 500;
 }
 
-.hlx-link-panel-field > input {
+.hlx-link-panel-field input {
   width: 100%;
   height: 32px;
   box-sizing: border-box;
@@ -144,16 +144,16 @@
   font: inherit;
 }
 
-.hlx-link-panel-field > input::placeholder {
+.hlx-link-panel-field input::placeholder {
   color: var(--hlx-chrome-text-faint);
 }
 
-.hlx-link-panel-field > input:focus {
+.hlx-link-panel-field input:focus {
   outline: none;
   box-shadow: var(--hlx-chrome-ring);
 }
 
-.hlx-link-panel-field > input[aria-invalid='true'] {
+.hlx-link-panel-field input[aria-invalid='true'] {
   box-shadow: 0 0 0 1px var(--hlx-chrome-caution);
 }
 
@@ -260,4 +260,63 @@
 .hlx-link-panel-kind:focus-visible {
   outline: none;
   box-shadow: var(--hlx-chrome-ring);
+}
+
+/* The address field, with the site's matching documents in a list under it. */
+.hlx-link-panel-combo {
+  position: relative;
+  display: block;
+}
+
+/* A document picked from the site's list, in place of the address field. */
+.hlx-link-panel-doc {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 4px 0 10px;
+  border-radius: var(--hlx-chrome-radius-md);
+  background: var(--hlx-color-fill-secondary);
+  color: var(--hlx-color-text);
+  font-size: 13px;
+}
+
+.hlx-link-panel-doc-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hlx-link-panel-doc-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--hlx-chrome-radius-md);
+  background: transparent;
+  color: var(--hlx-color-text-secondary);
+  cursor: pointer;
+}
+
+.hlx-link-panel-doc-clear:hover {
+  background: var(--hlx-chrome-fill);
+  color: var(--hlx-color-text);
+}
+
+.hlx-link-panel-url[data-missing] {
+  color: var(--hlx-chrome-caution);
+}
+
+/* The panel clips what overflows it, so its list takes room in it instead of floating. */
+.hlx-link-panel .hlx-doc-link-list {
+  position: static;
+  max-height: 200px;
+  margin-top: 4px;
+  box-shadow: inset 0 0 0 1px var(--hlx-chrome-border-subtle);
 }
