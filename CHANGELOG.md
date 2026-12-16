@@ -4,6 +4,10 @@
 
 ## 未發布
 
+### 新增
+
+- **renderer**：`RichRenderer` 新增 `imageSources` prop，讓網站替內文圖片與圖庫圖片加上 `srcset` 和 `sizes`，瀏覽器就能依螢幕寬度載入合適的尺寸。每張圖片會呼叫一次，參數是圖片的網址、寬高，以及它在哪裡：單張圖片（`kind: 'image'`，有設定時帶 `displayWidth` 百分比）或圖庫裡的一張（`kind: 'gallery'`，帶 `layout`、`perView` 與張數）。回傳 `{ srcset, sizes }`，或回傳 `undefined` 讓這張維持原樣；空字串不會加上去。`src`、寬高、點圖開啟（`onImageClick`）都不變。伺服器和瀏覽器要給同一個函式，hydration 才會一致。不給時和以前一模一樣；編輯器裡的圖片不受影響。匯出型別 `ImageSourcesResolver`、`ImageSourceRequest`、`ImageSources`。
+
 ### 變更
 
 - 所有套件改用 Lexical 0.54（`lexical` 和 `@lexical/*` 從 `^0.53.0` 升到 `^0.54.0`，peer dependency 也是）。使用 hakulex 的專案要一起把 Lexical 升到 0.54。

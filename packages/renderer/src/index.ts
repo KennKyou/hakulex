@@ -37,6 +37,7 @@ export { GALLERY_ASPECTS, GALLERY_FITS, GALLERY_LAYOUTS, GALLERY_PER_VIEWS, norm
 export type { GridData } from './grid'
 export { normalizeGrid } from './grid'
 export type { ImageClickPayload, OnImageClick, RichImageInfo } from './image-click'
+export type { ImageSourceRequest, ImageSources, ImageSourcesResolver } from './image-sources'
 export type { ImageLayout } from './image/src'
 export { imageLayoutAttrs, isSafeImageSrc, normalizeCaption, normalizeDisplayWidth, normalizeImageLayout, normalizeImageSize } from './image/src'
 export type { LinkCardProps } from './link-card'

@@ -1,6 +1,7 @@
 import type { ColorScheme, EditorVariant, ThemeTokens } from '@hakulex/style-token'
 import type { PropType } from 'vue'
 import type { OnImageClick } from './image-click'
+import type { ImageSourcesResolver } from './image-sources'
 import type { LinkCardSettings } from './link-card-providers'
 import type { RendererMessages } from './messages/types'
 import type { PollAdapter, PollState } from './poll-adapter'
@@ -12,6 +13,7 @@ import { computed, defineComponent, h, provide } from 'vue'
 import { DynamicSettingsKey } from './dynamic'
 import { EmbedThemeKey } from './embed'
 import { createImageClickContext, ImageClickKey } from './image-click'
+import { ImageSourcesKey } from './image-sources'
 import { LinkCardSettingsKey } from './link-card-providers'
 import { RendererLocaleKey } from './locale'
 import { resolveRendererMessages } from './messages'
@@ -65,6 +67,12 @@ export const RichRenderer = defineComponent({
      */
     onImageClick: { type: Function as PropType<OnImageClick>, default: undefined },
     /**
+     * Gives an image a `srcset` and `sizes`, so the browser loads a width that fits: asked for each
+     * single image and each image of a gallery, with its address, size and where it sits. `src`
+     * stays as it is. Give the same on server and client, so hydration matches.
+     */
+    imageSources: { type: Function as PropType<ImageSourcesResolver>, default: undefined },
+    /**
      * The reader's language, for what the renderer itself says (callout titles, buttons, labels
      * that screen readers read). `zh-TW`, `zh-CN`, `en`, `ja` and `ko` have dictionaries; other
      * locales try their language (`en-US` is `en`), then fall back to Traditional Chinese, which
@@ -86,6 +94,7 @@ export const RichRenderer = defineComponent({
     provide(LinkCardSettingsKey, () => props.linkCards)
     provide(EmbedThemeKey, () => props.colorScheme)
     provide(ImageClickKey, createImageClickContext(() => props.onImageClick))
+    provide(ImageSourcesKey, () => props.imageSources)
     const messages = computed(() => resolveRendererMessages(props.locale, props.messages))
     provide(RendererLocaleKey, () => ({ messages: messages.value, locale: props.locale, timeZone: props.timeZone }))
     const doc = computed(() => toDocument(props.value))
