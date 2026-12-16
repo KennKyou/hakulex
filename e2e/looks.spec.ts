@@ -111,19 +111,34 @@ test('heads alerts with their icon, tints the banner, and folds the heading into
   expect(await style(note.locator('.hlx-callout-label'), 'float')).toBe('left')
 })
 
-test('opens a collapsible block with the arrow turning and the line giving way to a guide', async ({ page }) => {
+test('opens a collapsible block by height, with the arrow turning and the line giving way to a guide', async ({ page }) => {
   await page.getByRole('tab', { name: '預覽' }).click()
   const outer = preview(page).locator('details.hlx-details').first()
   const summary = outer.locator(':scope > .hlx-details-summary')
+  const body = outer.locator(':scope > .hlx-details-body')
+  const chevron = summary.locator('.hlx-details-chevron')
+  const height = () => body.evaluate(element => element.parentElement!.getBoundingClientRect().height)
+  const closed = await height()
   expect(Number.parseFloat(await style(summary, 'width', '::after'))).toBeGreaterThan(20)
   await summary.click()
   await expect(outer).toHaveAttribute('open', '')
-  await expect.poll(() => style(outer, '--hlx-details-progress')).toBe('1')
-  expect(await style(summary.locator('.hlx-details-chevron'), 'transform')).toMatch(/^matrix\(6\.1\d*e-17, 1, -1, 6\.1\d*e-17, 0, 0\)$|^matrix\(0, 1, -1, 0, 0, 0\)$/)
-  expect(await style(outer.locator(':scope > .hlx-details-body'), 'color')).toBe('rgb(64, 64, 64)')
-  // The one inside stays closed: each keeps its own progress.
+  // Part of the way: the content is taller than the summary but not yet at its full height,
+  // and the arrow is turning with it.
+  await expect.poll(height, {
+    intervals: [16],
+  }).toBeGreaterThan(closed + 2)
+  await expect.poll(() => style(outer, 'block-size', '::details-content')).not.toBe('0px')
+  await expect.poll(() => style(chevron, 'transform')).toMatch(/^matrix\(6\.1\d*e-17, 1, -1, 6\.1\d*e-17, 0, 0\)$|^matrix\(0, 1, -1, 0, 0, 0\)$/)
+  await expect.poll(() => style(summary, 'transform', '::after')).toBe('matrix(0, 0, 0, 1, 0, 0)')
+  await expect.poll(() => style(body, 'transform', '::before')).toBe('matrix(1, 0, 0, 1, 0, 0)')
+  expect(await style(body, 'color')).toBe('rgb(64, 64, 64)')
+  // The one inside stays closed: its arrow still points at its summary.
   const inner = outer.locator('details.hlx-details')
-  expect(await style(inner, '--hlx-details-progress')).toBe('0')
+  expect(await style(inner.locator(':scope > .hlx-details-summary .hlx-details-chevron'), 'transform')).toBe('matrix(1, 0, 0, 1, 0, 0)')
+  // Closing plays it back to the summary's height.
+  await summary.click()
+  await expect(outer).not.toHaveAttribute('open', '')
+  await expect.poll(height).toBe(closed)
 })
 
 test('opens at once when the reader asks for less motion', async ({ page }) => {
@@ -131,7 +146,8 @@ test('opens at once when the reader asks for less motion', async ({ page }) => {
   await page.getByRole('tab', { name: '預覽' }).click()
   const outer = preview(page).locator('details.hlx-details').first()
   await outer.locator(':scope > .hlx-details-summary').click()
-  expect(await style(outer, '--hlx-details-progress')).toBe('1')
+  expect(await outer.evaluate(element => element.getAnimations({ subtree: true }).length)).toBe(0)
+  expect(await style(outer.locator('.hlx-details-chevron').first(), 'transform')).toMatch(/^matrix\(6\.1\d*e-17, 1, -1, 6\.1\d*e-17, 0, 0\)$|^matrix\(0, 1, -1, 0, 0, 0\)$/)
 })
 
 test('numbers a code block\'s lines and heads it with the language\'s icon, in the preview and the editor', async ({ page }) => {

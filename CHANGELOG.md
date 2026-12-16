@@ -2,6 +2,12 @@
 
 `@hakulex/*` 的 22 個套件一起發布，用同一個版本號，所以共用這一份紀錄。由新到舊。
 
+## 未發布
+
+### 變更
+
+- **style-token**：摺疊區塊（`<details class="hlx-details">`）展開與收合改成平滑的高度過場加淡入淡出，箭頭與內容同步轉動，summary 右邊的線與左側導引線用 transform 收放；renderer 和編輯器都適用。以前內容在第一格就整塊跳出（收合時則整塊消失），只有 padding 和箭頭慢慢動，收合時線條還要等約 370ms 才回來，看起來卡卡的。現在用 `::details-content` 與 `interpolate-size: allow-keywords`（展開 280ms、收合 200ms），不需要 JavaScript；沒有 JS、`prefers-reduced-motion: reduce`，或瀏覽器不支援 `::details-content`／`interpolate-size` 時，內容直接開合（箭頭與線條在允許動態時仍會轉動）。移除 `@property --hlx-details-progress`、`--hlx-details-content-progress` 與 `--hlx-details-line`、`--hlx-details-guide`；有自訂樣式讀這幾個變數的，改用 `.hlx-details[open]` 選擇器。`.hlx-details-body` 的 padding 固定為 `0.875em 0 1.25em calc(1.25rem + var(--hlx-space-sm))`。
+
 ## 0.7.0 - 2026-12-16
 
 ### 新增
