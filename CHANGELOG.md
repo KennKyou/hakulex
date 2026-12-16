@@ -4,6 +4,10 @@
 
 ## 未發布
 
+### 新增
+
+- **renderer**：檔案區塊（附件）前面的 icon 依檔案格式顯示 Material Icon Theme 的彩色 icon：PDF、Word、試算表（xlsx／csv）、簡報、壓縮檔、圖片、SVG、影片、音訊、字型、EPUB、字幕、程式碼檔（沿用程式碼片段的對照表）等。先看 `ext`，再看檔名的副檔名、MIME 類型；都對不上時維持原本的線條 icon。renderer 與編輯器（共用 `FileView`）都適用，行內附件也一樣。新增匯出 `attachmentIcon(file)`、`attachmentIconName(file)`；新的 class `.hlx-file-icon--format` 保留 icon 自己的顏色。只打包用到的 icon（`scripts/build-file-icons.mjs` 從對照表產生）。
+
 ### 修正
 
 - **style-token**：螢光標記（`<mark><span class="hlx-highlight">`）不再被瀏覽器預設的 `<mark>` 樣式蓋掉。以前 `<mark>` 是瀏覽器的黃底，深色模式下變成淺色字配黃底，幾乎看不到字；淺色模式也看不到原本設計的強調色刷色。現在 `.hlx-root mark` 背景透明、文字顏色沿用，螢光效果回到 `--hlx-color-accent-light` 的刷色（深淺色都跟著主題）。網站想要別的顏色，設 `--hlx-host-color-accent-light` 即可。

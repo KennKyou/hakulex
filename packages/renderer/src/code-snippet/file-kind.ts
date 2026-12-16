@@ -96,6 +96,139 @@ const LANGUAGE_ICONS: Record<string, string> = {
   dockerfile: 'docker',
 }
 
+// Attachments (the file block) by extension: documents, media and archives, before the code
+// files above.
+const FORMAT_ICONS: Record<string, string> = {
+  'pdf': 'pdf',
+  'doc': 'word',
+  'docx': 'word',
+  'odt': 'word',
+  'rtf': 'word',
+  'pages': 'word',
+  'xls': 'table',
+  'xlsx': 'table',
+  'ods': 'table',
+  'csv': 'table',
+  'tsv': 'table',
+  'numbers': 'table',
+  'ppt': 'powerpoint',
+  'pptx': 'powerpoint',
+  'odp': 'powerpoint',
+  'key': 'powerpoint',
+  'zip': 'zip',
+  'rar': 'zip',
+  '7z': 'zip',
+  'tar': 'zip',
+  'gz': 'zip',
+  'tgz': 'zip',
+  'bz2': 'zip',
+  'xz': 'zip',
+  'png': 'image',
+  'jpg': 'image',
+  'jpeg': 'image',
+  'gif': 'image',
+  'webp': 'image',
+  'avif': 'image',
+  'bmp': 'image',
+  'heic': 'image',
+  'tif': 'image',
+  'tiff': 'image',
+  'ico': 'image',
+  'svg': 'svg',
+  'mp4': 'video',
+  'mov': 'video',
+  'webm': 'video',
+  'mkv': 'video',
+  'avi': 'video',
+  'm4v': 'video',
+  'mp3': 'audio',
+  'wav': 'audio',
+  'flac': 'audio',
+  'aac': 'audio',
+  'ogg': 'audio',
+  'm4a': 'audio',
+  'opus': 'audio',
+  'ttf': 'font',
+  'otf': 'font',
+  'woff': 'font',
+  'woff2': 'font',
+  'epub': 'epub',
+  'srt': 'subtitles',
+  'vtt': 'subtitles',
+  'eml': 'email',
+  'iso': 'disc',
+  'dmg': 'disc',
+  'exe': 'exe',
+  'msi': 'exe',
+  'apk': 'android',
+  'db': 'database',
+  'sqlite': 'database',
+  'pem': 'certificate',
+  'crt': 'certificate',
+  'stl': '3d',
+  'obj': '3d',
+  'glb': '3d',
+  'gltf': '3d',
+  'fbx': '3d',
+  'fig': 'figma',
+  'sketch': 'sketch',
+  'log': 'log',
+}
+
+// Attachments with no known extension, by the first half of their MIME type.
+const MIME_ICONS: Record<string, string> = {
+  image: 'image',
+  video: 'video',
+  audio: 'audio',
+  font: 'font',
+}
+
+/**
+ * The icon for an attachment, by its extension (stored, else from its name) and else its MIME
+ * type: a document's, a medium's, an archive's or a code file's. Undefined when none fits, and
+ * the file block keeps its plain outline.
+ */
+export function attachmentIconName(file: { name: string, ext?: string, mimeType?: string }): string | undefined {
+  const dot = file.name.lastIndexOf('.')
+  const fromName = dot > 0
+    ? file.name.slice(dot + 1).toLowerCase()
+    : undefined
+  const fromType = file.mimeType?.split('/')[1]?.toLowerCase()
+  for (const ext of [
+    file.ext?.toLowerCase(),
+    fromName,
+    fromType,
+  ]) {
+    if (!ext)
+      continue
+    const icon = FORMAT_ICONS[ext] ?? EXTENSION_ICONS[ext]
+    if (icon)
+      return icon
+  }
+  const kind = file.mimeType?.split('/')[0]?.toLowerCase()
+  return kind
+    ? MIME_ICONS[kind]
+    : undefined
+}
+
+/** An attachment's icon, in its own colors, or undefined when none fits (see attachmentIconName). */
+export function attachmentIcon(file: { name: string, ext?: string, mimeType?: string }): VNode | undefined {
+  const name = attachmentIconName(file)
+  const icon = name
+    ? MATERIAL_ICONS[name]
+    : undefined
+  if (!icon)
+    return undefined
+  return h('svg', {
+    'class': 'hlx-file-icon hlx-file-icon--format',
+    'data-icon': name,
+    'viewBox': `${icon.left} ${icon.top} ${icon.width} ${icon.height}`,
+    'aria-hidden': 'true',
+    'focusable': 'false',
+    'innerHTML': icon.body,
+  })
+}
+
 /** The icon for a file: its language's, else its extension's, else a plain file. */
 export function fileIconName(filename: string, language?: string): string {
   if (language) {

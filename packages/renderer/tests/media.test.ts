@@ -249,6 +249,60 @@ describe('file', () => {
     expect(html).not.toContain('data-mime-type')
   })
 
+  it.each([
+    [
+      { name: '報告.pdf' },
+      'pdf',
+    ],
+    [
+      { name: '預算.XLSX' },
+      'table',
+    ],
+    [
+      { name: '簡報.pptx' },
+      'powerpoint',
+    ],
+    [
+      { name: '合約.docx' },
+      'word',
+    ],
+    [
+      { name: '素材.zip' },
+      'zip',
+    ],
+    [
+      { name: 'config.json' },
+      'json',
+    ],
+    [
+      { name: '無副檔名', ext: 'mp3' },
+      'audio',
+    ],
+    [
+      { name: '無副檔名', mimeType: 'image/heic' },
+      'image',
+    ],
+    [
+      { name: '無副檔名', mimeType: 'video/x-unknown' },
+      'video',
+    ],
+  ])('shows the icon of the format of %j', async (fields, icon) => {
+    const html = await ssr(file({ src: '/a', ...fields }))
+    expect(html).toMatch(new RegExp(`<svg class="hlx-file-icon hlx-file-icon--format" data-icon="${icon}" viewBox="[-\\d .]+" aria-hidden="true" focusable="false"><path`))
+  })
+
+  it('keeps the plain outline for a format it has no icon for', async () => {
+    for (const fields of [
+      { name: 'notes.txt' },
+      { name: 'a.unknownext' },
+      { name: '無副檔名', mimeType: 'application/octet-stream' },
+    ]) {
+      const html = await ssr(file({ src: '/a', ...fields }))
+      expect(html).toContain('<svg class="hlx-file-icon" viewBox="0 0 24 24"')
+      expect(html).not.toContain('hlx-file-icon--format')
+    }
+  })
+
   it('stays inline inside a paragraph, with valid HTML', async () => {
     const html = await ssr({
       type: 'paragraph',

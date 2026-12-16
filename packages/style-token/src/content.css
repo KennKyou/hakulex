@@ -528,6 +528,12 @@
   stroke-width: 1.75;
 }
 
+/* A format's own icon keeps the colors it is drawn in. */
+.hlx-root .hlx-file-icon--format {
+  fill: initial;
+  stroke: none;
+}
+
 .hlx-root .hlx-file-name {
   overflow: hidden;
   min-width: 0;
