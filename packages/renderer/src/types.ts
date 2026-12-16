@@ -38,6 +38,12 @@ export interface RenderContext {
   once: (key: string) => boolean
   /** What the renderer says to readers, in their language (`RenderOptions.messages`). */
   messages: RendererMessages
+  /**
+   * The address a link's stored href takes on the page, or undefined when it must not be a
+   * link: a `doc:` link goes through `RenderOptions.resolveDocLink`, and everything is checked
+   * as `validateHref` does. Optional, so a context built by hand without it still type-checks.
+   */
+  resolveHref?: (href: string) => string | undefined
 }
 
 /** Renders one node type. Return null to render nothing. */

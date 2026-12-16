@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { SerializedEditorState } from 'lexical'
-import { RichEditor, validateUrl } from '@hakulex/editor'
+import { RichEditor, validateLinkTarget } from '@hakulex/editor'
 import { ImageEditorPlugin } from '@hakulex/plugin-image-editor'
 import { ToolbarPlugin } from '@hakulex/plugin-toolbar'
 import { shallowRef } from 'vue'
@@ -21,7 +21,7 @@ async function uploadImage(file: File) {
 <template>
   <RichEditor v-model="doc" :upload-image="uploadImage" placeholder="在「插入」選單選擇圖片">
     <template #toolbar>
-      <ToolbarPlugin :validate-url="validateUrl" />
+      <ToolbarPlugin :validate-url="validateLinkTarget" />
     </template>
     <ImageEditorPlugin />
   </RichEditor>

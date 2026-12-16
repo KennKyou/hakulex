@@ -3026,3 +3026,53 @@
   background-size: contain;
   vertical-align: -0.125em;
 }
+
+/* The site's documents that match a link's address field, under it. */
+.hlx-doc-link-list {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  max-height: 280px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border-radius: var(--hlx-chrome-radius-md);
+  background: var(--hlx-color-bg-elevated);
+  box-shadow: var(--hlx-chrome-shadow-popup);
+  color: var(--hlx-color-text);
+  font-family: var(--hlx-font-sans);
+  list-style: none;
+}
+
+.hlx-doc-link-option {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 8px;
+  border-radius: var(--hlx-chrome-radius-md);
+  cursor: pointer;
+}
+
+.hlx-doc-link-option:hover,
+.hlx-doc-link-option[aria-selected='true'] {
+  background: var(--hlx-chrome-fill);
+}
+
+.hlx-doc-link-title {
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hlx-doc-link-detail {
+  overflow: hidden;
+  color: var(--hlx-color-text-tertiary);
+  font-size: 12px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

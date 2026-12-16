@@ -8,6 +8,7 @@ import type { PollAdapter, PollState } from './poll-adapter'
 import type { Prerendered } from './prerender'
 import type { RenderOptions } from './render'
 import type { NodeRenderer, SerializedDocument } from './types'
+import type { DocLinkResolver } from './url'
 import { CONTENT_CLASS, ROOT_CLASS, themeStyle } from '@hakulex/style-token'
 import { computed, defineComponent, h, provide } from 'vue'
 import { DynamicSettingsKey } from './dynamic'
@@ -86,6 +87,13 @@ export const RichRenderer = defineComponent({
      * Give the same on server and client, so hydration matches. Default `UTC`.
      */
     timeZone: { type: String, default: 'UTC' },
+    /**
+     * Turns a link to a document by ID (`doc:<docId>`, `doc:<docId>#<blockId>`) into the address
+     * readers follow, such as `/website/banner` or `/website/banner#block-<blockId>`. Return
+     * null for a document the site no longer has: the link then shows as plain text. Give the
+     * same on server and client, so hydration matches.
+     */
+    resolveDocLink: { type: Function as PropType<DocLinkResolver>, default: undefined },
   },
   setup(props) {
     provide(PrerenderedKey, () => props.prerendered)
@@ -98,7 +106,12 @@ export const RichRenderer = defineComponent({
     const messages = computed(() => resolveRendererMessages(props.locale, props.messages))
     provide(RendererLocaleKey, () => ({ messages: messages.value, locale: props.locale, timeZone: props.timeZone }))
     const doc = computed(() => toDocument(props.value))
-    const options = computed<RenderOptions>(() => ({ renderers: props.renderers, headingIds: props.headingIds, messages: messages.value }))
+    const options = computed<RenderOptions>(() => ({
+      renderers: props.renderers,
+      headingIds: props.headingIds,
+      messages: messages.value,
+      resolveDocLink: props.resolveDocLink,
+    }))
 
     // Only when there is something: SSR writes an empty style attribute for an undefined one.
     const themeVars = computed(() => themeStyle(props.theme))

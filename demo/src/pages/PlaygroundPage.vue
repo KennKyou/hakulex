@@ -4,7 +4,7 @@ import type { SerializedEditorState } from 'lexical'
 import type { Preset } from '../site/presets'
 import { RichDiff } from '@hakulex/diff'
 import { computeDeltaStats, formatDeltaStats } from '@hakulex/diff-core'
-import { RichEditor, themeStyle, validateUrl } from '@hakulex/editor'
+import { RichEditor, themeStyle, validateLinkTarget } from '@hakulex/editor'
 import { createDefaultRegistry, serializeToXml } from '@hakulex/litexml'
 import { BlockHandlePlugin } from '@hakulex/plugin-block-handle'
 import { FloatingToolbarPlugin } from '@hakulex/plugin-floating-toolbar'
@@ -350,16 +350,16 @@ watch([tab, doc, variant, scheme, theme], async () => {
           placeholder="輸入 / 插入區塊，或試試 # 標題、- 清單、[ ] 待辦、**粗體**"
         >
           <template #toolbar>
-            <ToolbarPlugin :validate-url="validateUrl" />
+            <ToolbarPlugin :validate-url="validateLinkTarget" />
           </template>
-          <FloatingToolbarPlugin :validate-url="validateUrl" />
-          <LinkEditPlugin :validate-url="validateUrl" />
+          <FloatingToolbarPlugin :validate-url="validateLinkTarget" />
+          <LinkEditPlugin :validate-url="validateLinkTarget" />
           <SlashMenuPlugin />
           <MentionMenuPlugin />
           <LiteXmlPastePlugin />
           <template #nested>
-            <FloatingToolbarPlugin :validate-url="validateUrl" />
-            <LinkEditPlugin :validate-url="validateUrl" />
+            <FloatingToolbarPlugin :validate-url="validateLinkTarget" />
+            <LinkEditPlugin :validate-url="validateLinkTarget" />
             <SlashMenuPlugin />
             <MentionMenuPlugin />
             <LiteXmlPastePlugin />

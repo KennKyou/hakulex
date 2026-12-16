@@ -1,13 +1,25 @@
 <script setup lang="ts">
+import type { DocLinkTarget, ResolvedDocLink } from '@hakulex/editor'
 import type { LinkNode } from '@lexical/link'
 import type { LexicalNode } from 'lexical'
 import { autoUpdate, flip, offset, shift, useFloating } from '@floating-ui/vue'
-import { $createLinkCardNode, LinkCardSettingsKey, matchLinkCard, useEditorTheme } from '@hakulex/editor'
+import {
+  $createLinkCardNode,
+  docLinkFieldAttrs,
+  docLinkHref,
+  DocLinkSuggestions,
+  LinkCardSettingsKey,
+  matchLinkCard,
+  parseDocHref,
+  useDocLinkSearch,
+  useDocLinkSettings,
+  useEditorTheme,
+} from '@hakulex/editor'
 import { normalizeUrl } from '@hakulex/plugin-floating-toolbar'
 import { useLexicalComposer, useLexicalRegister } from '@hakulex/vue-lexical'
 import { $isAutoLinkNode, $isLinkNode } from '@lexical/link'
 import { mergeRegister } from '@lexical/utils'
-import { Check, Copy, ExternalLink, Globe, Pencil, Unlink } from '@lucide/vue'
+import { Check, Copy, ExternalLink, FileText, Globe, Pencil, Unlink, X } from '@lucide/vue'
 import {
   $addUpdateTag,
   $createNodeSelection,
@@ -26,12 +38,16 @@ import {
   SELECTION_CHANGE_COMMAND,
   SKIP_DOM_SELECTION_TAG,
 } from 'lexical'
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, shallowRef, useId, useTemplateRef } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { displayUrl, isEmptyLink, middleTruncate } from './link-display'
 import { registerModClick } from './mod-click'
 
 const props = defineProps<{
-  /** Rejects link targets before they reach the editor; shows an error instead. */
+  /**
+   * Rejects link targets before they reach the editor; shows an error instead. Pass
+   * `validateLinkTarget` to also allow links within the site (`/docs/a`, `../faq`, `#anchor`).
+   * A document chosen from `<RichEditor :doc-links>`, and an address left as it was, skip it.
+   */
   validateUrl?: (url: string) => boolean
 }>()
 
@@ -126,7 +142,7 @@ useLexicalRegister(editor => mergeRegister(
       mode.value = 'view'
     refresh()
   }),
-  registerModClick(editor),
+  registerModClick(editor, openHref),
   // ⌘K (Ctrl+K) with the caret in a link edits it. A selection is the floating toolbar's.
   // On the key itself, not on KEY_MODIFIER_COMMAND: Lexical sends that one after it has run its
   // own shortcuts, and after an undo or a redo that is after the state was committed, which it
@@ -166,20 +182,134 @@ const { floatingStyles } = useFloating(anchor, panel, {
   whileElementsMounted: autoUpdate,
 })
 
+/* Links to the site's documents by ID */
+
+const docLinks = useDocLinkSettings()
+/** What the site said each `doc:` address points to; null for a document it doesn't have. */
+const resolved = shallowRef(new Map<string, ResolvedDocLink | null>())
+const pending = new Map<string, Promise<ResolvedDocLink | null>>()
+
+function resolveDoc(url: string): Promise<ResolvedDocLink | null> {
+  if (resolved.value.has(url))
+    return Promise.resolve(resolved.value.get(url)!)
+  const ref = parseDocHref(url)
+  const site = docLinks()
+  if (!ref || !site?.resolve)
+    return Promise.resolve(null)
+  let request = pending.get(url)
+  if (!request) {
+    request = Promise.resolve()
+      .then(() => site.resolve!(ref))
+      .then(answer => (answer && typeof answer.title === 'string'
+        ? answer
+        : null), () => null)
+      .then((answer) => {
+        pending.delete(url)
+        resolved.value = new Map(resolved.value).set(url, answer)
+        return answer
+      })
+    pending.set(url, request)
+  }
+  return request
+}
+
+const isDoc = computed(() => !!shown.value && !!parseDocHref(shown.value.url))
+const shownDoc = computed(() => (shown.value && isDoc.value
+  ? resolved.value.get(shown.value.url)
+  : undefined))
+watch(() => shown.value?.url, (url) => {
+  if (url && parseDocHref(url))
+    void resolveDoc(url)
+}, { immediate: true })
+/** The address to copy: the site's address for a document by ID. */
+const shownAddress = computed(() => (isDoc.value
+  ? shownDoc.value?.href
+  : shown.value?.url))
+
+/** The document picked for the draft, by its `doc:` address, so the field can show its title. */
+const picked = shallowRef<{ url: string, title: string } | null>(null)
+const draftDoc = computed(() => {
+  // Only a document picked from the list, or the one the link had: typing `doc:` keeps the field.
+  const url = draft.value.url
+  if (!parseDocHref(url) || (picked.value?.url !== url && url !== shown.value?.url))
+    return null
+  if (picked.value?.url === url)
+    return picked.value.title
+  const known = resolved.value.get(url)
+  return known === undefined
+    ? '站內文件'
+    : known?.title ?? '找不到這份文件'
+})
+
+const listId = `${id}-docs`
+const search = useDocLinkSearch(() => (mode.value === 'edit'
+  ? draft.value.url
+  : ''), pickDoc)
+const fieldAttrs = computed(() => (search.enabled()
+  ? docLinkFieldAttrs(listId, search.results.value, search.active.value)
+  : {}))
+
+function pickDoc(target: DocLinkTarget) {
+  const url = docLinkHref(target)
+  picked.value = { url, title: target.title }
+  draft.value = {
+    text: draft.value.text.trim()
+      ? draft.value.text
+      : target.title,
+    url,
+  }
+  invalid.value = false
+}
+
+function clearDoc() {
+  picked.value = null
+  draft.value = { ...draft.value, url: '' }
+  nextTick(() => urlInput.value?.focus())
+}
+
 const empty = computed(() => isEmptyLink(shown.value?.url ?? ''))
-const title = computed(() => shown.value?.text.trim() || displayUrl(shown.value?.url ?? ''))
-const address = computed(() => middleTruncate(displayUrl(shown.value?.url ?? ''), 56))
+const title = computed(() => shown.value?.text.trim() || (isDoc.value ? shownDoc.value?.title : undefined) || displayUrl(shown.value?.url ?? ''))
+const address = computed(() => {
+  if (!isDoc.value)
+    return middleTruncate(displayUrl(shown.value?.url ?? ''), 56)
+  const doc = shownDoc.value
+  if (doc === undefined)
+    return '站內文件'
+  if (!doc)
+    return '找不到這份文件'
+  return middleTruncate(doc.href
+    ? `${doc.title} · ${doc.href}`
+    : doc.title, 56)
+})
 
 /* Actions */
 
+/**
+ * Opens a stored address in a new tab. A document by ID opens at the address the site gives
+ * it: right away when the site already said, so the browser still counts it as the click's.
+ */
+function openHref(url: string) {
+  const open = (href: string | undefined) => {
+    if (href)
+      window.open(href, '_blank', 'noopener,noreferrer')
+  }
+  if (!parseDocHref(url))
+    return open(url)
+  if (resolved.value.has(url))
+    return open(resolved.value.get(url)?.href)
+  void resolveDoc(url).then(doc => open(doc?.href))
+}
+
 function openLink() {
   if (shown.value && !empty.value)
-    window.open(shown.value.url, '_blank', 'noopener,noreferrer')
+    openHref(shown.value.url)
 }
 
 function copyLink() {
-  const url = shown.value?.url
-  if (!url || empty.value)
+  const url = shown.value && !empty.value
+    ? shownAddress.value
+    : undefined
+  if (!url)
     return
   void navigator.clipboard?.writeText(url).then(() => {
     copied.value = true
@@ -248,6 +378,7 @@ function startEditing() {
   if (!shown.value)
     return
   draft.value = { text: shown.value.text, url: shown.value.url }
+  picked.value = null
   invalid.value = false
   mode.value = 'edit'
   nextTick(() => urlInput.value?.focus())
@@ -264,7 +395,11 @@ function commit(quiet = false): boolean {
   const url = normalizeUrl(draft.value.url)
   if (!key || isEmptyLink(url))
     return false
-  if (props.validateUrl && !props.validateUrl(url)) {
+  // An address left as it was is kept, so a link's text can still change. A document picked
+  // from the site's list is the site's own.
+  const unchanged = url === shown.value?.url
+  const fromSite = !!docLinks() && !!parseDocHref(url)
+  if (!unchanged && !fromSite && props.validateUrl && !props.validateUrl(url)) {
     invalid.value = true
     return false
   }
@@ -321,6 +456,8 @@ function cancel() {
 function onFieldKeyDown(event: KeyboardEvent) {
   if (event.isComposing)
     return
+  if (search.onKeyDown(event))
+    return
   if (event.key === 'Enter') {
     event.preventDefault()
     save()
@@ -334,8 +471,10 @@ function onFieldKeyDown(event: KeyboardEvent) {
 
 function setDraft(field: 'text' | 'url', event: Event) {
   draft.value = { ...draft.value, [field]: (event.target as HTMLInputElement).value }
-  if (field === 'url')
+  if (field === 'url') {
     invalid.value = false
+    picked.value = null
+  }
 }
 
 /** Focus leaving the panel for elsewhere keeps what was typed, if it can be kept. */
@@ -383,20 +522,38 @@ function keepEditorFocus(event: MouseEvent) {
             @keydown="onFieldKeyDown"
           >
         </label>
-        <label class="hlx-link-panel-field" :for="`${id}-url`">
+        <div v-if="draftDoc" class="hlx-link-panel-field">
+          <span>連到</span>
+          <div class="hlx-link-panel-doc">
+            <FileText :size="14" :stroke-width="2" aria-hidden="true" />
+            <span class="hlx-link-panel-doc-title">{{ draftDoc }}</span>
+            <button type="button" class="hlx-link-panel-doc-clear" aria-label="改連到其他位置" title="改連到其他位置" @click="clearDoc">
+              <X :size="14" :stroke-width="2" />
+            </button>
+          </div>
+        </div>
+        <label v-else class="hlx-link-panel-field" :for="`${id}-url`">
           <span>網址</span>
-          <input
-            :id="`${id}-url`"
-            ref="urlInput"
-            type="url"
-            aria-label="網址"
-            placeholder="貼上或輸入網址"
-            :value="draft.url"
-            :aria-invalid="invalid"
-            :aria-describedby="invalid ? `${id}-error` : undefined"
-            @input="setDraft('url', $event)"
-            @keydown="onFieldKeyDown"
-          >
+          <span class="hlx-link-panel-combo">
+            <!-- Text, not url: a link within the site such as /docs/a is not a URL to the browser. -->
+            <input
+              :id="`${id}-url`"
+              ref="urlInput"
+              type="text"
+              inputmode="url"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="網址"
+              :placeholder="search.enabled() ? '貼上網址，或輸入文件標題搜尋' : '貼上或輸入網址'"
+              :value="draft.url"
+              :aria-invalid="invalid"
+              :aria-describedby="invalid ? `${id}-error` : undefined"
+              v-bind="fieldAttrs"
+              @input="setDraft('url', $event)"
+              @keydown="onFieldKeyDown"
+            >
+            <DocLinkSuggestions :id="listId" :results="search.results.value" :active="search.active.value" @pick="search.choose" />
+          </span>
         </label>
         <p v-if="invalid" :id="`${id}-error`" class="hlx-link-panel-error" role="alert">
           這個網址不能使用
@@ -411,12 +568,12 @@ function keepEditorFocus(event: MouseEvent) {
         </div>
       </form>
       <div v-else class="hlx-link-panel-preview">
-        <span class="hlx-link-panel-tile" aria-hidden="true"><Globe :size="16" :stroke-width="2" /></span>
+        <span class="hlx-link-panel-tile" aria-hidden="true"><component :is="isDoc ? FileText : Globe" :size="16" :stroke-width="2" /></span>
         <div class="hlx-link-panel-meta">
           <div class="hlx-link-panel-title" :data-empty="empty || undefined">
             {{ empty ? '還沒有網址' : title }}
           </div>
-          <div v-if="!empty" class="hlx-link-panel-url" :title="shown.url">
+          <div v-if="!empty" class="hlx-link-panel-url" :title="shownAddress ?? shown.url" :data-missing="isDoc && shownDoc === null || undefined">
             {{ address }}
           </div>
         </div>
@@ -431,7 +588,7 @@ function keepEditorFocus(event: MouseEvent) {
           </button>
         </div>
         <span class="hlx-link-panel-spacer" />
-        <button type="button" class="hlx-link-panel-button" aria-label="開啟連結" title="開啟連結" :disabled="empty" @click="openLink">
+        <button type="button" class="hlx-link-panel-button" aria-label="開啟連結" title="開啟連結" :disabled="empty || !shownAddress" @click="openLink">
           <ExternalLink :size="15" :stroke-width="2" />
         </button>
         <button
@@ -439,7 +596,7 @@ function keepEditorFocus(event: MouseEvent) {
           class="hlx-link-panel-button"
           :aria-label="copied ? '已複製' : '複製網址'"
           :title="copied ? '已複製' : '複製網址'"
-          :disabled="empty"
+          :disabled="empty || !shownAddress"
           @click="copyLink"
         >
           <component :is="copied ? Check : Copy" :size="15" :stroke-width="2" />

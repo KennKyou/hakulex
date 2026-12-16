@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { SerializedEditorState } from 'lexical'
 import { AgentChat } from '@hakulex/agent-chat'
-import { RichEditor, validateUrl } from '@hakulex/editor'
+import { RichEditor, validateLinkTarget } from '@hakulex/editor'
 import { AgentPlugin, useAgent } from '@hakulex/plugin-agent'
 import { BlockHandlePlugin } from '@hakulex/plugin-block-handle'
 import { FloatingToolbarPlugin } from '@hakulex/plugin-floating-toolbar'
@@ -59,16 +59,16 @@ function startOver() {
           placeholder="輸入 / 插入區塊"
         >
           <template #toolbar>
-            <ToolbarPlugin :validate-url="validateUrl" />
+            <ToolbarPlugin :validate-url="validateLinkTarget" />
           </template>
-          <FloatingToolbarPlugin :validate-url="validateUrl" />
-          <LinkEditPlugin :validate-url="validateUrl" />
+          <FloatingToolbarPlugin :validate-url="validateLinkTarget" />
+          <LinkEditPlugin :validate-url="validateLinkTarget" />
           <SlashMenuPlugin />
           <MentionMenuPlugin />
           <LiteXmlPastePlugin />
           <template #nested>
-            <FloatingToolbarPlugin :validate-url="validateUrl" />
-            <LinkEditPlugin :validate-url="validateUrl" />
+            <FloatingToolbarPlugin :validate-url="validateLinkTarget" />
+            <LinkEditPlugin :validate-url="validateLinkTarget" />
             <SlashMenuPlugin />
             <MentionMenuPlugin />
             <LiteXmlPastePlugin />

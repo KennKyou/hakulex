@@ -129,6 +129,50 @@ const pickImages: PickImages = async ({ multiple, signal }) => {
 <RichEditor v-model="doc" :upload-image="uploadImage" :pick-images="pickImages" :allow-image-url="false" />
 ```
 
+## 連結
+
+工具列、浮動工具列和連結面板的網址欄都接受完整網址，以及站內路徑：`/docs/banner`、`./next`、`../faq`、`#錨點`、`?查詢`，照作者輸入的存下來。沒有協定的 `example.com` 照舊補成 `https://example.com`。各外掛的 `validate-url` 決定最後接受什麼：
+
+- `validateLinkTarget`：完整網址加上站內路徑。要讓作者輸入站內路徑，用這個。
+- `validateUrl`：只接受 http(s)、mailto、tel 的完整網址，和以前一樣；輸入 `/docs/banner` 會顯示錯誤（以前會被改成 `https://docs/banner`）。
+
+兩者都擋 `javascript:`、`data:` 等協定。連結原本的網址沒改時不再檢查，所以只改文字一定存得了。
+
+### 連到網站的文件 `docLinks`
+
+給了 `docLinks`，作者在網址欄輸入文字（不是網址的樣子，例如「橫幅」）時，會列出網站裡符合的文件，用方向鍵或滑鼠選一篇。選到的文件存成 `doc:<文件 ID>`，選的是文件裡某個區塊時存成 `doc:<文件 ID>#<區塊 ID>`。網址由網站在顯示時產生（`RichRenderer` 的 `resolve-doc-link`），文件改名或搬家連結也不會斷。編輯器不認得任何 CMS，只呼叫這兩個函式：
+
+```ts
+import type { DocLinkSettings } from '@hakulex/editor'
+
+const docLinks: DocLinkSettings = {
+  // 作者輸入的字 → 符合的文件。區塊（例如標題）可以當成獨立的一筆，帶 blockId。前 8 筆會顯示。
+  search: async query => (await api.searchDocs(query)).map(doc => ({
+    docId: doc.id,
+    title: doc.title,
+    detail: doc.path, // 第二行的小字，可省略
+  })),
+  // 選填。連結面板用它顯示連到哪篇，「開啟」和「複製」也用這裡的 href。找不到時回傳 null。
+  resolve: async ({ docId, blockId }) => {
+    const doc = await api.getDoc(docId)
+    return doc && { title: doc.title, href: `${doc.path}${blockId
+      ? `#block-${blockId}`
+      : ''}` }
+  },
+}
+```
+
+```vue
+<RichEditor v-model="doc" :doc-links="docLinks">
+  <LinkEditPlugin :validate-url="validateLinkTarget" />
+</RichEditor>
+```
+
+- 有輸入網址的樣子（有協定、`/` `.` `#` `?` 開頭、像網域或 email）時不搜尋，按 Enter 照舊存網址。方向鍵選到一篇之前，Enter 也是存網址。
+- 從清單選的文件不經過 `validate-url`。沒有 `docLinks` 時，手打的 `doc:` 會被 `validate-url` 擋下。
+- 文件連結在編輯器裡的 `href` 是 `about:blank`（Lexical 不認得 `doc:`），⌘ 點擊和連結面板的「開啟」會用 `resolve` 給的 href。
+- 輔助函式：`formatDocHref({ docId, blockId })`、`parseDocHref(href)`、`docLinkHref(target)`。
+
 ## 授權
 
 [MIT](./LICENSE)
