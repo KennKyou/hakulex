@@ -306,6 +306,31 @@ describe('participants and the variant', () => {
   })
 })
 
+describe('where it starts', () => {
+  const start = () => dialog()!.querySelector<HTMLSelectElement>('[data-field="start"]')!
+
+  it('shows the side the first message is on, and keeps another side once chosen', async () => {
+    const { editor } = await mountEditor(doc(chat(), paragraph()))
+    await openFirst()
+    // The user asks first, on the right.
+    expect(start().value).toBe('right')
+    await choose(start(), 'left')
+    await press('儲存')
+    expect(read(editor)[0].start).toBe('left')
+    expect(document.querySelector<HTMLElement>('.hlx-chat-row')!.dataset.side).toBe('left')
+    await openFirst()
+    expect(start().value).toBe('left')
+  })
+
+  it('stores nothing until a side is chosen', async () => {
+    const { editor } = await mountEditor(doc(chat(), paragraph()))
+    await openFirst()
+    await choose(variant(), 'user-user')
+    await press('儲存')
+    expect(read(editor)[0]).not.toHaveProperty('start')
+  })
+})
+
 describe('keys', () => {
   it('enter stays in the message, and Cmd+Enter saves', async () => {
     const { editor } = await mountEditor(doc(chat(), paragraph()))

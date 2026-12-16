@@ -264,6 +264,12 @@ describe('roundtrip', () => {
     expect(result).toContain('<participant id="p_a" kind="user" name="Alice"')
     expect(result).toContain('<participant id="p_b" kind="user" name="Bob"')
   })
+
+  it('chat keeps the side it starts on', () => {
+    const xml = '<chat variant="user-user" start="right"><participants><participant id="p_a" kind="user" /></participants><messages><message id="m1" participant="p_a">Hi</message></messages></chat>'
+    expect(roundtrip(xml)).toContain('<chat variant="user-user" start="right">')
+    expect(roundtrip(xml.replace('start="right"', 'start="up"'))).toContain('<chat variant="user-user">')
+  })
 })
 
 /**

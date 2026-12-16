@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { ChatVariant } from '@hakulex/renderer'
+import type { ChatStart, ChatVariant } from '@hakulex/renderer'
 import type { BlockFields } from '../plugins/ContentBlockPlugin'
-import { chatParticipantName, isSafeImageSrc, normalizeChat } from '@hakulex/renderer'
+import { chatParticipantName, chatSides, isSafeImageSrc, normalizeChat } from '@hakulex/renderer'
 import { computed, reactive, shallowRef } from 'vue'
 import BlockDialog from './BlockDialog.vue'
 
@@ -47,6 +47,8 @@ interface MessageDraft {
 }
 
 const variant = shallowRef<ChatVariant>(normalizeChat(props.initial ?? {}).variant)
+/** Which side the first message is on. Kept only once chosen; until then the usual side shows. */
+const start = shallowRef<ChatStart | undefined>(normalizeChat(props.initial ?? {}).start)
 
 const storedPeople = asList(props.initial?.participants).filter(person => typeof person.id === 'string')
 const people = reactive<PersonDraft[]>(storedPeople.length
@@ -92,6 +94,11 @@ const messages = reactive<MessageDraft[]>(asList(props.initial?.messages)
 function result(): BlockFields {
   return {
     variant: variant.value,
+    ...(start.value
+      ? {
+          start: start.value,
+        }
+      : {}),
     participants: people.map(({ source, id, kind, name, avatar }) => {
       const { name: _name, avatar: _avatar, ...rest } = source
       return {
@@ -118,6 +125,17 @@ function result(): BlockFields {
     })),
   }
 }
+
+/* The side shown: the one chosen, else where the first message falls by itself. */
+const startShown = computed<ChatStart>({
+  get: () => start.value ?? chatSides(normalizeChat({
+    ...result(),
+    start: undefined,
+  }))[0] ?? 'left',
+  set: (side) => {
+    start.value = side
+  },
+})
 
 const baseline = JSON.stringify(result())
 const dirty = computed(() => JSON.stringify(result()) !== baseline)
@@ -185,6 +203,13 @@ function save() {
       <select v-model="variant" data-field="variant" @change="onVariantChange">
         <option value="user-agent">使用者與助理</option>
         <option value="user-user">使用者之間</option>
+      </select>
+    </label>
+    <label class="hlx-chat-edit-variant">
+      <span>從哪邊開始</span>
+      <select v-model="startShown" data-field="start">
+        <option value="left">左邊</option>
+        <option value="right">右邊</option>
       </select>
     </label>
     <div class="hlx-chat-edit-people">

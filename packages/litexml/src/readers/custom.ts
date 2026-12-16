@@ -666,10 +666,14 @@ export function registerCustomReaders(registry: LitexmlRegistry): void {
       }
     }
 
+    const startAttr = el.getAttribute('start')
     return {
       type: 'chat',
       ...extractBlockId(el),
       variant,
+      ...(startAttr === 'left' || startAttr === 'right'
+        ? { start: startAttr }
+        : {}),
       participants,
       messages,
       version: 1,
