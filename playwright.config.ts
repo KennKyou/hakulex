@@ -9,6 +9,9 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:5199',
     trace: 'retain-on-failure',
+    // Menus, dialogs and folds ease in; tests measure what they come to, so they run without
+    // motion. A test of the motion itself asks for it with page.emulateMedia.
+    contextOptions: { reducedMotion: 'reduce' },
   },
   // `pnpm test:e2e` runs Chromium; `pnpm test:e2e:cross` the other two. Only Chromium
   // can grant clipboard permissions, so tests that read the clipboard skip the others.

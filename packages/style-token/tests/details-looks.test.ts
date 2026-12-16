@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 
 const CSS = readFileSync(`${process.cwd()}/packages/style-token/src/content.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
 /** The `prefers-reduced-motion: no-preference` block, and the stylesheet without it. */
-const MOTION_START = CSS.search(/@media \(prefers-reduced-motion: no-preference\)\s*\{[^@]*\.hlx-details/)
+const MOTION_START = CSS.search(/@media \(prefers-reduced-motion: no-preference\)\s*\{\s*\.hlx-root \.hlx-details\b/)
 const MOTION_CSS = (() => {
   let depth = 0
   for (let i = CSS.indexOf('{', MOTION_START); i < CSS.length; i++) {

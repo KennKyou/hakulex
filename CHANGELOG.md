@@ -15,6 +15,15 @@
 
 ### 變更
 
+- **editor／plugins／style-token**：補上過場，全部只在 `prefers-reduced-motion: no-preference` 下作用，只動 opacity、`scale`、高度與顏色（不碰 Floating UI 與對話框用來定位的 `transform`）：
+  - 浮動工具列、斜線選單、@提及選單、連結面板、區塊工具列、提示框／引言工具列、圖表面板、站內文件建議清單：出現時淡入並從 97% 放大（140ms）。
+  - 表格選單、區塊選單、固定工具列的下拉選單：開關都淡入淡出（Reka 會等關閉動畫結束才移除）。
+  - 插入／編輯區塊的對話框：淡入並從 96% 放大，背景遮罩一起淡入（180ms）。
+  - 閱讀頁的「展開全文」：巢狀文件與長程式碼展開、收合時高度平滑變化（`interpolate-size` 加 `max-height: max-content`，280ms；不支援的瀏覽器直接切換）。
+  - 投票結果的長條：出現時從 0 長到比例，票數變動時平滑移動。
+  - 小地方：複製按鈕的打勾彈入、程式碼片段分頁的底色、工具列與區塊把手按鈕的 hover 底色、區塊把手第一次出現、圖表提示框出現，都加上 120–160ms 的過場。
+- **e2e**：Playwright 預設以 `reducedMotion: 'reduce'` 執行，量測不會量到動畫中途；測試過場本身的案例用 `page.emulateMedia` 打開。
+
 - **style-token**：摺疊區塊（`<details class="hlx-details">`）展開與收合改成平滑的高度過場加淡入淡出，箭頭與內容同步轉動，summary 右邊的線與左側導引線用 transform 收放；renderer 和編輯器都適用。以前內容在第一格就整塊跳出（收合時則整塊消失），只有 padding 和箭頭慢慢動，收合時線條還要等約 370ms 才回來，看起來卡卡的。現在用 `::details-content` 與 `interpolate-size: allow-keywords`（展開 280ms、收合 200ms），不需要 JavaScript；沒有 JS、`prefers-reduced-motion: reduce`，或瀏覽器不支援 `::details-content`／`interpolate-size` 時，內容直接開合（箭頭與線條在允許動態時仍會轉動）。移除 `@property --hlx-details-progress`、`--hlx-details-content-progress` 與 `--hlx-details-line`、`--hlx-details-guide`；有自訂樣式讀這幾個變數的，改用 `.hlx-details[open]` 選擇器。`.hlx-details-body` 的 padding 固定為 `0.875em 0 1.25em calc(1.25rem + var(--hlx-space-sm))`。
 
 ## 0.7.0 - 2026-12-16

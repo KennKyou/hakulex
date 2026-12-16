@@ -112,6 +112,7 @@ test('heads alerts with their icon, tints the banner, and folds the heading into
 })
 
 test('opens a collapsible block by height, with the arrow turning and the line giving way to a guide', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.getByRole('tab', { name: '預覽' }).click()
   const outer = preview(page).locator('details.hlx-details').first()
   const summary = outer.locator(':scope > .hlx-details-summary')
