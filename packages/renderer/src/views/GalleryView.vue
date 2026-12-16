@@ -3,6 +3,7 @@ import type { GalleryData } from '../gallery'
 import { computed, inject, onBeforeUnmount, onMounted, shallowRef, useTemplateRef } from 'vue'
 import { attachCarouselDrag } from '../carousel-drag'
 import { ImageClickKey, imageInfo, isOpenKey } from '../image-click'
+import { imageSourceAttrs, ImageSourcesKey } from '../image-sources'
 import { useRendererLocale } from '../locale'
 
 const props = defineProps<{ gallery: GalleryData }>()
@@ -38,6 +39,20 @@ function imageStyle() {
 /* In a RichRenderer given onImageClick, an image opens with the rest of this gallery as its group. */
 const clicks = inject(ImageClickKey, null)
 const clickable = computed(() => !!clicks?.enabled())
+
+/* A site may give each image a srcset and sizes; src stays as it is. */
+const sources = inject(ImageSourcesKey, null)
+function sourceAttrs(image: GalleryData['images'][number]) {
+  return imageSourceAttrs(sources?.(), {
+    kind: 'gallery',
+    src: image.src,
+    width: image.width,
+    height: image.height,
+    layout: layout.value,
+    perView: props.gallery.perView,
+    count: props.gallery.images.length,
+  })
+}
 
 function open(event: Event, at: number) {
   clicks?.openGroup(event.currentTarget as HTMLElement, props.gallery.images.map(image => imageInfo(image)), at)
@@ -129,7 +144,7 @@ onBeforeUnmount(() => detach?.())
           :style="imageStyle()"
           loading="lazy"
           draggable="false"
-          v-bind="clickable ? { 'class': 'hlx-image-clickable', 'tabindex': 0, 'aria-haspopup': 'dialog' } : {}"
+          v-bind="{ ...sourceAttrs(image), ...(clickable ? { 'class': 'hlx-image-clickable', 'tabindex': 0, 'aria-haspopup': 'dialog' } : {}) }"
           @click="clickable && open($event, i)"
           @keydown="clickable && openWithKey($event, i)"
         >
