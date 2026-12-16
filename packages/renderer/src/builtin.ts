@@ -21,7 +21,7 @@ import { normalizePoll } from './poll'
 import { normalizeSnippetFiles } from './snippet'
 import { renderSteps } from './steps'
 import { renderText } from './text'
-import { validateUrl } from './url'
+import { isSiteHref, validateHref } from './url'
 import ChartView from './views/ChartView.vue'
 import ChatView from './views/ChatView.vue'
 import CodeBlockView from './views/CodeBlockView.vue'
@@ -96,13 +96,17 @@ function renderLink(node: SerializedNode, ctx: RenderContext): VNodeChild {
     ? node.url
     : ''
   // Stored content is untrusted: re-check the URL instead of relying on the editor.
+  // Links within the site (`/docs/a`, `#section`) are kept; other schemes are not.
   // An autolink the author removed stays as text.
-  if (node.isUnlinked === true || !validateUrl(url))
+  if (node.isUnlinked === true || !validateHref(url))
     return h('span', children)
   return h('a', {
     class: contentTheme.link,
     href: url,
-    rel: 'noopener noreferrer',
+    // The site's own pages keep their referrer; other sites get neither it nor `opener`.
+    rel: isSiteHref(url)
+      ? undefined
+      : 'noopener noreferrer',
     target: node.target === '_blank'
       ? '_blank'
       : undefined,
@@ -196,6 +200,8 @@ export const builtinRenderers: Record<string, NodeRenderer> = {
       : 'h2'
     const attrs = blockAttrs(node, contentTheme.heading[tag as keyof typeof contentTheme.heading])
     const id = ctx.headingId(textOf(node))
+    // A second target that keeps its name when the heading is renamed.
+    const blockId = ctx.blockAnchorId?.(node)
     // A link to itself on its left, for readers to share. An icon only, so the
     // heading still reads and copies as its text.
     const anchor = id
@@ -209,6 +215,9 @@ export const builtinRenderers: Record<string, NodeRenderer> = {
         ])
       : null
     return h(tag, { ...attrs, id }, [
+      blockId
+        ? h('span', { 'id': blockId, 'class': 'hlx-block-anchor', 'aria-hidden': 'true' })
+        : null,
       anchor,
       ctx.renderChildren(node),
     ])

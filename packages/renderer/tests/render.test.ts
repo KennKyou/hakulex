@@ -147,6 +147,62 @@ describe('richRenderer (SSR)', () => {
     expect(html).toContain('href="mailto:a@b.co"')
   })
 
+  it('links within the site: paths, relative paths, anchors and queries', async () => {
+    const link = (url: string, extra: Record<string, unknown> = {}) => block('link', [
+      text(url),
+    ], { url, ...extra })
+    const html = await ssr(doc(block('paragraph', [
+      link('/website/banner'),
+      link('./next'),
+      link('../faq?tab=2'),
+      link('#忘記密碼'),
+      link('?page=2'),
+      link('/docs/a', { target: '_blank' }),
+      block('autolink', [
+        text('/x'),
+      ], { url: '/x' }),
+    ])))
+    // The site's own pages keep their referrer, so no `rel`.
+    expect(html).toContain('<a class="hlx-link" href="/website/banner">/website/banner</a>')
+    expect(html).toContain('<a class="hlx-link" href="./next">./next</a>')
+    expect(html).toContain('<a class="hlx-link" href="../faq?tab=2">../faq?tab=2</a>')
+    expect(html).toContain('<a class="hlx-link" href="#忘記密碼">#忘記密碼</a>')
+    expect(html).toContain('<a class="hlx-link" href="?page=2">?page=2</a>')
+    expect(html).toContain('<a class="hlx-link" href="/docs/a" target="_blank">/docs/a</a>')
+    expect(html).toContain('<a class="hlx-link" href="/x">/x</a>')
+    expect(html).not.toContain('<span>')
+  })
+
+  it('keeps `rel` on links that leave the site, protocol-relative ones included', async () => {
+    const html = await ssr(doc(block('paragraph', [
+      block('link', [
+        text('other'),
+      ], { url: '//example.com/a' }),
+    ])))
+    expect(html).toContain('<a class="hlx-link" href="//example.com/a" rel="noopener noreferrer">other</a>')
+  })
+
+  it('still neutralizes unsafe schemes, however they are hidden, and blank hrefs', async () => {
+    const unsafe = [
+      'javascript:alert(1)',
+      'JavaScript:alert(1)',
+      ' javascript:alert(1)',
+      'java\tscript:alert(1)',
+      'java\nscript:alert(1)',
+      '\u0001javascript:alert(1)',
+      'data:text/html,<script>alert(1)</script>',
+      'vbscript:msgbox(1)',
+      'file:///etc/passwd',
+      '',
+      '   ',
+    ]
+    const html = await ssr(doc(block('paragraph', unsafe.map(url => block('link', [
+      text('x'),
+    ], { url })))))
+    expect(html).not.toContain('<a ')
+    expect(html).not.toContain('href=')
+  })
+
   it('renders an unlinked autolink as plain text', async () => {
     const html = await ssr(doc(block('paragraph', [
       block('autolink', [

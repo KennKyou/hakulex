@@ -22,3 +22,20 @@ export function createSlugger(): (text: string) => string {
       : `${base}-${count}`
   }
 }
+
+// What `@hakulex/plugin-block-id` writes is 8 of these; allow some room for other sources.
+const BLOCK_ID = /^[\w-]{1,64}$/
+
+/**
+ * `block-<id>` for a node whose stored block ID (`$.blockId`) is usable in a URL fragment,
+ * else undefined. Unlike a heading's slug it does not change when the heading is renamed.
+ */
+export function blockAnchorId(node: { [key: string]: unknown }): string | undefined {
+  const state = node.$
+  const id = state && typeof state === 'object'
+    ? (state as { blockId?: unknown }).blockId
+    : undefined
+  return typeof id === 'string' && BLOCK_ID.test(id)
+    ? `block-${id}`
+    : undefined
+}

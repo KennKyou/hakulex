@@ -33,6 +33,11 @@ import { article } from './documents'
 </template>
 ```
 
+## 連結與錨點
+
+- 連結：http(s)、mailto、tel 的完整網址，以及站內路徑（`/docs/a`、`./next`、`../faq`）、`#錨點`、`?查詢` 都會輸出 `<a>`。其他協定（例如 `javascript:`）只顯示文字。離站連結加 `rel="noopener noreferrer"`，站內連結不加。
+- 標題錨點：標題的 `id` 是文字 slug（`忘記密碼`、重名時 `注意事項-2`）。有區塊 ID 的標題另外在最前面放一個 `<span id="block-<區塊 ID>">`，標題改名後仍然有效，適合用在要長期保存的連結。用 `:has(> .hlx-block-anchor:target)` 可以替被指到的標題加樣式。`:heading-ids="false"` 時兩種都不輸出。
+
 ## 語言
 
 渲染器自己顯示的字（提示框的預設標題、按鈕、`aria-label` 等）預設是繁體中文。用 `locale` 換成讀者的語言，內建 `zh-TW`、`zh-CN`、`en`、`ja`、`ko`；用 `messages` 只改其中幾個字。作者寫的內容不會被翻譯。

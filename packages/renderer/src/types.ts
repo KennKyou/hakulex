@@ -25,6 +25,13 @@ export interface RenderContext {
   renderChildren: (node: SerializedNode) => VNodeChild[]
   /** Unique heading id for `text`, or undefined when heading ids are off. */
   headingId: (text: string) => string | undefined
+  /**
+   * Id of an anchor named after the node's block ID (`$.blockId`, as `block-<id>`), which
+   * stays the same when the block's text changes. Undefined when the node has no usable
+   * block ID, when another node already took it, or when heading ids are off. Optional, so a
+   * context built by hand without it still type-checks.
+   */
+  blockAnchorId?: (node: SerializedNode) => string | undefined
   /** Numbers and content of the document's footnotes. */
   footnotes: FootnoteIndex
   /** True the first time it is asked for `key`, for what a document outputs only once. */
