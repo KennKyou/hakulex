@@ -375,6 +375,16 @@
   font-size: 0.875em;
 }
 
+/*
+ * Highlighted text sits in a <mark>, as Lexical writes it. The browser paints a <mark> yellow with
+ * black text (light text on yellow in dark mode, hard to read), and that also covers the wash
+ * below: the <mark> stays plain and the wash is the highlight.
+ */
+.hlx-root mark {
+  background: transparent;
+  color: inherit;
+}
+
 .hlx-root .hlx-highlight {
   --hlx-highlighted: 1;
   --hlx-highlight-color: var(--hlx-color-accent-light);
