@@ -3076,3 +3076,48 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/*
+ * Motion, only for readers who have not asked for less: dialogs fade in over a fading scrim and
+ * grow a little; the bars, panels and lists that float by a block or a field fade and grow in.
+ * Only opacity and `scale` move, so `transform`, which places most of them, stays theirs.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .hlx-dialog-overlay {
+    animation: hlx-dialog-overlay-in 180ms ease-out;
+  }
+
+  .hlx-dialog {
+    animation: hlx-dialog-in 180ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .hlx-block-toolbar,
+  .hlx-callout-bar,
+  .hlx-chart-popover,
+  .hlx-doc-link-list {
+    transition: opacity 140ms ease-out, scale 140ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  @starting-style {
+    .hlx-block-toolbar,
+    .hlx-callout-bar,
+    .hlx-chart-popover,
+    .hlx-doc-link-list {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+}
+
+@keyframes hlx-dialog-overlay-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes hlx-dialog-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}

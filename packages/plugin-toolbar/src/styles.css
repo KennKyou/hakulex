@@ -148,3 +148,39 @@
   color: var(--hlx-color-accent);
   font-weight: 600;
 }
+
+/* Opens and closes with a short fade and grow, from the side of its trigger (Reka waits for
+   the closing animation before it removes the menu). */
+@media (prefers-reduced-motion: no-preference) {
+  .hlx-fixed-toolbar-menu[data-state='open'] {
+    transform-origin: var(--reka-dropdown-menu-content-transform-origin);
+    animation: hlx-fixed-toolbar-menu-in 140ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .hlx-fixed-toolbar-menu[data-state='closed'] {
+    transform-origin: var(--reka-dropdown-menu-content-transform-origin);
+    animation: hlx-fixed-toolbar-menu-out 100ms ease-in forwards;
+  }
+}
+
+@keyframes hlx-fixed-toolbar-menu-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+@keyframes hlx-fixed-toolbar-menu-out {
+  to {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+/* Hover and pressed colors ease in, a little. */
+@media (prefers-reduced-motion: no-preference) {
+  .hlx-fixed-toolbar-button,
+  .hlx-fixed-toolbar-select {
+    transition: background-color 120ms ease-out, color 120ms ease-out;
+  }
+}

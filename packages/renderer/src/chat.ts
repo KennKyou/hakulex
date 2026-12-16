@@ -19,8 +19,13 @@ export interface ChatMessageData {
   content: string
 }
 
+/** The side a chat's first message is on; the rest follow, mirrored if need be. */
+export type ChatStart = 'left' | 'right'
+
 export interface ChatData {
   variant: ChatVariant
+  /** Left out: the usual sides (the user on the right; between users, the second person). */
+  start?: ChatStart
   participants: ChatParticipantData[]
   messages: ChatMessageData[]
 }
@@ -33,6 +38,9 @@ export function normalizeChat(node: Record<string, unknown>): ChatData {
     variant: node.variant === 'user-user'
       ? 'user-user'
       : 'user-agent',
+    ...(node.start === 'left' || node.start === 'right'
+      ? { start: node.start }
+      : {}),
     participants: Array.isArray(node.participants)
       ? node.participants.filter(isObject).flatMap(({ id, kind, name, avatar }) => (typeof id === 'string'
           ? [
@@ -65,6 +73,31 @@ export function normalizeChat(node: Record<string, unknown>): ChatData {
           : []))
       : [],
   }
+}
+
+/** The side a message is on without `start`: in `user-agent` the user right, in `user-user` the second person. */
+function usualSide(chat: ChatData, participantId: string): ChatStart {
+  if (chat.variant === 'user-user') {
+    return chat.participants.findIndex(item => item.id === participantId) === 1
+      ? 'right'
+      : 'left'
+  }
+  return chat.participants.find(item => item.id === participantId)?.kind === 'agent'
+    ? 'left'
+    : 'right'
+}
+
+/**
+ * The side each of a chat's messages is on, by index. With `start`, the layout is mirrored when
+ * the first message would otherwise be on the other side, so the chat opens where it says.
+ */
+export function chatSides(chat: ChatData): ChatStart[] {
+  const sides = chat.messages.map(message => usualSide(chat, message.participantId))
+  if (!chat.start || !sides.length || sides[0] === chat.start)
+    return sides
+  return sides.map(side => side === 'left'
+    ? 'right'
+    : 'left')
 }
 
 /** A participant's name, or what they are called without one (in Traditional Chinese unless `messages` says otherwise). */

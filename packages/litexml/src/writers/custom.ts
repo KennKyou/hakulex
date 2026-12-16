@@ -524,6 +524,9 @@ export function registerCustomWriters(registry: LitexmlRegistry): void {
       attrs: optAttr({
         ...blockId(n),
         variant: n.variant,
+        start: n.start === 'left' || n.start === 'right'
+          ? n.start
+          : undefined,
       }),
       children: [participantsEl, messagesEl],
     }

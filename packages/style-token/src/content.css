@@ -343,6 +343,16 @@
   transition: color 0.2s ease, text-decoration-color 0.2s ease;
 }
 
+.hlx-root .hlx-link-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-inline-end: 0.25em;
+  border-radius: 2px;
+  vertical-align: -0.125em;
+  object-fit: contain;
+}
+
 .hlx-root .hlx-link:hover {
   text-decoration-color: var(--hlx-color-link);
 }
@@ -373,6 +383,16 @@
   background: var(--hlx-color-code-bg);
   font-family: var(--hlx-font-mono);
   font-size: 0.875em;
+}
+
+/*
+ * Highlighted text sits in a <mark>, as Lexical writes it. The browser paints a <mark> yellow with
+ * black text (light text on yellow in dark mode, hard to read), and that also covers the wash
+ * below: the <mark> stays plain and the wash is the highlight.
+ */
+.hlx-root mark {
+  background: transparent;
+  color: inherit;
 }
 
 .hlx-root .hlx-highlight {
@@ -516,6 +536,12 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.75;
+}
+
+/* A format's own icon keeps the colors it is drawn in. */
+.hlx-root .hlx-file-icon--format {
+  fill: initial;
+  stroke: none;
 }
 
 .hlx-root .hlx-file-name {
@@ -708,6 +734,20 @@
   transition: color 120ms ease-out, background-color 120ms ease-out;
 }
 
+/* Copied: the check pops in where the copy icon was. */
+@media (prefers-reduced-motion: no-preference) {
+  .hlx-root .hlx-code-copy-done {
+    transition: opacity 160ms ease-out, scale 160ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  @starting-style {
+    .hlx-root .hlx-code-copy-done {
+      opacity: 0;
+      scale: 0.6;
+    }
+  }
+}
+
 .hlx-root .hlx-code-copy:hover,
 .hlx-root .hlx-code-toggle:hover {
   background: var(--hlx-color-fill-secondary);
@@ -756,6 +796,19 @@
   box-sizing: border-box;
   max-height: calc(12 * 1.6em + 24px);
   overflow-y: auto;
+}
+
+/* Expanding and collapsing ease the height, as a nested document does. */
+@media (prefers-reduced-motion: no-preference) {
+  .hlx-root .hlx-code-body {
+    interpolate-size: allow-keywords;
+    max-height: max-content;
+    transition: max-height 280ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .hlx-root .hlx-code-card[data-collapsed] .hlx-code-body {
+    max-height: calc(12 * 1.6em + 24px);
+  }
 }
 
 /* Scrollbars follow the theme, not the page. */
@@ -907,45 +960,19 @@
 }
 
 /*
- * A collapsible block: an arrow before the summary and a line after it; opened,
- * the line draws back, the arrow turns down and a guide runs beside the content. Two registered
- * numbers ease from 0 to 1: the line hands off to the guide, the content comes in at once.
+ * A collapsible block: an arrow before the summary and a line after it; opened, the content
+ * grows to its height and fades in, the arrow turns down, the line draws back and a guide runs
+ * down beside the content. Closing plays it back, faster. Only the content's height, opacity and
+ * transforms move, so the rest of the page is laid out once a frame, not the whole content again.
+ * `interpolate-size` lets the height ease to `auto`; without it, or without `::details-content`,
+ * the content opens at once and the arrow, line and guide still move. Readers who ask for less
+ * motion get it all at once: the transitions are only set for `no-preference`.
  */
-@property --hlx-details-progress {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 0;
-}
-
-@property --hlx-details-content-progress {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 0;
-}
-
 .hlx-root .hlx-details {
-  --hlx-details-progress: 0;
-  --hlx-details-content-progress: 0;
-  /* The line goes in the first 42% of the way, the guide in the rest, each eased. */
-  --hlx-details-across: clamp(0, calc(var(--hlx-details-progress) / 0.42), 1);
-  --hlx-details-down: clamp(0, calc((var(--hlx-details-progress) - 0.42) / 0.58), 1);
-  --hlx-details-line: calc(var(--hlx-details-across) * var(--hlx-details-across) * (3 - 2 * var(--hlx-details-across)));
-  --hlx-details-guide: calc(var(--hlx-details-down) * var(--hlx-details-down) * (3 - 2 * var(--hlx-details-down)));
+  interpolate-size: allow-keywords;
   margin: var(--hlx-space-md) 0;
   border: none;
   background: transparent;
-  transition: --hlx-details-progress 640ms linear, --hlx-details-content-progress 370ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.hlx-root .hlx-details[open] {
-  --hlx-details-progress: 1;
-  --hlx-details-content-progress: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hlx-root .hlx-details {
-    transition: none;
-  }
 }
 
 .hlx-root .hlx-details-summary {
@@ -961,6 +988,7 @@
   list-style: none;
   cursor: pointer;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .hlx-root .hlx-details-summary:focus-visible {
@@ -980,8 +1008,12 @@
   margin-left: 0.75rem;
   background: var(--hlx-color-border);
   pointer-events: none;
-  transform: scaleX(calc(1 - var(--hlx-details-line)));
+  transform: scaleX(1);
   transform-origin: left center;
+}
+
+.hlx-root .hlx-details[open] > .hlx-details-summary::after {
+  transform: scaleX(0);
 }
 
 .hlx-root .hlx-details-summary-text {
@@ -999,9 +1031,12 @@
   width: 1.25rem;
   height: 1.25rem;
   color: var(--hlx-color-text-tertiary);
-  transform: rotate(calc(var(--hlx-details-content-progress) * 90deg));
+  transform: rotate(0deg);
   transform-origin: center;
-  transition: color 0.2s ease;
+}
+
+.hlx-root .hlx-details[open] > .hlx-details-summary > .hlx-details-chevron {
+  transform: rotate(90deg);
 }
 
 .hlx-root .hlx-details-chevron svg {
@@ -1012,8 +1047,7 @@
 .hlx-root .hlx-details-body {
   position: relative;
   min-height: 0;
-  overflow: hidden;
-  padding: calc(0.875em * var(--hlx-details-content-progress)) 0 calc(1.25em * var(--hlx-details-content-progress)) calc(1.25rem + var(--hlx-space-sm));
+  padding: 0.875em 0 1.25em calc(1.25rem + var(--hlx-space-sm));
   color: var(--hlx-color-text-secondary);
 }
 
@@ -1026,8 +1060,60 @@
   width: 1px;
   background: var(--hlx-color-border);
   pointer-events: none;
-  transform: scaleY(var(--hlx-details-guide));
+  transform: scaleY(0);
   transform-origin: center top;
+}
+
+.hlx-root .hlx-details[open] > .hlx-details-body::before {
+  transform: scaleY(1);
+}
+
+/*
+ * The motion. Opening (the `[open]` rules) takes 280ms: the content, the arrow and the line
+ * together, the guide a little after the line has gone. Closing (the plain rules) takes 200ms,
+ * the guide first. One easing, eased in and out, for all of it.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .hlx-root .hlx-details {
+    --hlx-details-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .hlx-root .hlx-details::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    opacity: 0;
+    transition: block-size 200ms var(--hlx-details-ease), opacity 160ms ease, content-visibility 200ms allow-discrete;
+  }
+
+  .hlx-root .hlx-details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+    transition: block-size 280ms var(--hlx-details-ease), opacity 240ms ease 40ms, content-visibility 280ms allow-discrete;
+  }
+
+  .hlx-root .hlx-details-chevron {
+    transition: transform 200ms var(--hlx-details-ease), color 0.2s ease;
+  }
+
+  .hlx-root .hlx-details[open] > .hlx-details-summary > .hlx-details-chevron {
+    transition: transform 280ms var(--hlx-details-ease), color 0.2s ease;
+  }
+
+  .hlx-root .hlx-details-summary::after {
+    transition: transform 200ms var(--hlx-details-ease) 60ms;
+  }
+
+  .hlx-root .hlx-details[open] > .hlx-details-summary::after {
+    transition: transform 180ms var(--hlx-details-ease);
+  }
+
+  .hlx-root .hlx-details-body::before {
+    transition: transform 120ms var(--hlx-details-ease);
+  }
+
+  .hlx-root .hlx-details[open] > .hlx-details-body::before {
+    transition: transform 260ms var(--hlx-details-ease) 120ms;
+  }
 }
 
 /* Tables */
@@ -1432,6 +1518,19 @@
 }
 
 /* Next to the category, on whichever side has room. */
+/* The tooltip fades in where it first shows, then follows the pointer without easing. */
+@media (prefers-reduced-motion: no-preference) {
+  .hlx-root .hlx-chart-tooltip {
+    transition: opacity 120ms ease-out;
+  }
+
+  @starting-style {
+    .hlx-root .hlx-chart-tooltip {
+      opacity: 0;
+    }
+  }
+}
+
 .hlx-root .hlx-chart-tooltip {
   position: absolute;
   z-index: 1;
@@ -1661,6 +1760,19 @@
   inset: 0 auto 0 0;
   width: var(--hlx-poll-share, 0%);
   background: var(--hlx-color-bg-subtle);
+}
+
+/* Results grow in from nothing when they first show, and move to new counts. */
+@media (prefers-reduced-motion: no-preference) {
+  .hlx-root .hlx-poll-bar {
+    transition: width 480ms cubic-bezier(0.2, 0, 0, 1), background-color 200ms ease-out;
+  }
+
+  @starting-style {
+    .hlx-root .hlx-poll-bar {
+      width: 0;
+    }
+  }
 }
 
 .hlx-root .hlx-poll-option[data-chosen] .hlx-poll-bar {
@@ -2283,6 +2395,12 @@
   margin-inline-start: -6px;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .hlx-root .hlx-snippet-tab {
+    transition: background-color 120ms ease-out, color 120ms ease-out, box-shadow 120ms ease-out;
+  }
+}
+
 .hlx-root .hlx-snippet-tab {
   display: inline-flex;
   flex: none;
@@ -2617,6 +2735,20 @@
   box-sizing: border-box;
   max-height: 300px;
   overflow: clip;
+}
+
+/* Opening in full and folding back ease the height between the two (max-content needs
+   interpolate-size); without it, or for less motion, it changes at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .hlx-root .hlx-nested-doc-body {
+    interpolate-size: allow-keywords;
+    max-height: max-content;
+    transition: max-height 280ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .hlx-root .hlx-nested-doc[data-collapsed] .hlx-nested-doc-body {
+    max-height: 300px;
+  }
 }
 
 .hlx-root .hlx-nested-doc-fade {

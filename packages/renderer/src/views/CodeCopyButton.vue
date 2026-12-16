@@ -19,11 +19,12 @@ async function copy() {
   timer = setTimeout(() => (copied.value = false), SHOWN)
 }
 onBeforeUnmount(() => clearTimeout(timer))
+// The icon is keyed, so the check is a new element and pops in (see .hlx-code-copy-done).
 </script>
 
 <template>
   <button type="button" class="hlx-code-copy" :aria-label="copied ? m.copied : m.copyCode" @click="copy">
-    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <svg :key="copied ? 'copied' : 'copy'" :class="{ 'hlx-code-copy-done': copied }" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path v-if="copied" d="M20 6 9 17l-5-5" />
       <template v-else>
         <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />

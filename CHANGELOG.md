@@ -2,6 +2,31 @@
 
 `@hakulex/*` 的 22 個套件一起發布，用同一個版本號，所以共用這一份紀錄。由新到舊。
 
+## 未發布
+
+### 新增
+
+- **renderer**：`RichRenderer` 新增 `linkIcon(href, host)`（`renderDocument` 的 `RenderOptions` 也有），讓網站在連到其他網站的連結前面放一個 icon，通常是該網站的 favicon：回傳圖片網址（經過 `isSafeImageSrc` 檢查）或 `null`。只對離站連結呼叫，站內路徑、`#錨點`、`doc:` 連結不受影響；輸出 `<img class="hlx-link-icon" alt="" width="16" height="16" loading="lazy" aria-hidden="true">`，放在連結文字前面。圖片由網站自己提供（例如建置時抓好存成自己的檔案），讀者不會向第三方 favicon 服務或被連到的網站送出請求。沒給時和以前一樣只有文字。新增匯出 `linkHost(href)` 與型別 `LinkIconResolver`；`RenderContext` 多了可省略的 `linkIcon(href)` 給自訂的連結 renderer 用。
+- **renderer／editor／litexml**：對話區塊可以選擇從左邊或右邊開始。節點多了可省略的 `start: 'left' | 'right'`：第一則訊息放在這一邊，其餘訊息跟著左右鏡像（誰是氣泡、誰顯示名字不變）。沒有 `start` 時和以前一樣（使用者與助理：使用者在右；使用者之間：第二位在右）。編輯器的對話對話框多了「從哪邊開始」，沒選過時顯示目前第一則訊息所在的那一邊，選了才存。LiteXML 讀寫 `<chat start="right">`。新增匯出 `chatSides(chat)` 與型別 `ChatStart`。
+- **renderer**：檔案區塊（附件）前面的 icon 依檔案格式顯示 Material Icon Theme 的彩色 icon：PDF、Word、試算表（xlsx／csv）、簡報、壓縮檔、圖片、SVG、影片、音訊、字型、EPUB、字幕、程式碼檔（沿用程式碼片段的對照表）等。先看 `ext`，再看檔名的副檔名、MIME 類型；都對不上時維持原本的線條 icon。renderer 與編輯器（共用 `FileView`）都適用，行內附件也一樣。新增匯出 `attachmentIcon(file)`、`attachmentIconName(file)`；新的 class `.hlx-file-icon--format` 保留 icon 自己的顏色。只打包用到的 icon（`scripts/build-file-icons.mjs` 從對照表產生）。
+
+### 修正
+
+- **style-token**：螢光標記（`<mark><span class="hlx-highlight">`）不再被瀏覽器預設的 `<mark>` 樣式蓋掉。以前 `<mark>` 是瀏覽器的黃底，深色模式下變成淺色字配黃底，幾乎看不到字；淺色模式也看不到原本設計的強調色刷色。現在 `.hlx-root mark` 背景透明、文字顏色沿用，螢光效果回到 `--hlx-color-accent-light` 的刷色（深淺色都跟著主題）。網站想要別的顏色，設 `--hlx-host-color-accent-light` 即可。
+
+### 變更
+
+- **editor／plugins／style-token**：補上過場，全部只在 `prefers-reduced-motion: no-preference` 下作用，只動 opacity、`scale`、高度與顏色（不碰 Floating UI 與對話框用來定位的 `transform`）：
+  - 浮動工具列、斜線選單、@提及選單、連結面板、區塊工具列、提示框／引言工具列、圖表面板、站內文件建議清單：出現時淡入並從 97% 放大（140ms）。
+  - 表格選單、區塊選單、固定工具列的下拉選單：開關都淡入淡出（Reka 會等關閉動畫結束才移除）。
+  - 插入／編輯區塊的對話框：淡入並從 96% 放大，背景遮罩一起淡入（180ms）。
+  - 閱讀頁的「展開全文」：巢狀文件與長程式碼展開、收合時高度平滑變化（`interpolate-size` 加 `max-height: max-content`，280ms；不支援的瀏覽器直接切換）。
+  - 投票結果的長條：出現時從 0 長到比例，票數變動時平滑移動。
+  - 小地方：複製按鈕的打勾彈入、程式碼片段分頁的底色、工具列與區塊把手按鈕的 hover 底色、區塊把手第一次出現、圖表提示框出現，都加上 120–160ms 的過場。
+- **e2e**：Playwright 預設以 `reducedMotion: 'reduce'` 執行，量測不會量到動畫中途；測試過場本身的案例用 `page.emulateMedia` 打開。
+
+- **style-token**：摺疊區塊（`<details class="hlx-details">`）展開與收合改成平滑的高度過場加淡入淡出，箭頭與內容同步轉動，summary 右邊的線與左側導引線用 transform 收放；renderer 和編輯器都適用。以前內容在第一格就整塊跳出（收合時則整塊消失），只有 padding 和箭頭慢慢動，收合時線條還要等約 370ms 才回來，看起來卡卡的。現在用 `::details-content` 與 `interpolate-size: allow-keywords`（展開 280ms、收合 200ms），不需要 JavaScript；沒有 JS、`prefers-reduced-motion: reduce`，或瀏覽器不支援 `::details-content`／`interpolate-size` 時，內容直接開合（箭頭與線條在允許動態時仍會轉動）。移除 `@property --hlx-details-progress`、`--hlx-details-content-progress` 與 `--hlx-details-line`、`--hlx-details-guide`；有自訂樣式讀這幾個變數的，改用 `.hlx-details[open]` 選擇器。`.hlx-details-body` 的 padding 固定為 `0.875em 0 1.25em calc(1.25rem + var(--hlx-space-sm))`。
+
 ## 0.7.0 - 2026-12-16
 
 ### 新增

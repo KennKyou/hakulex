@@ -2,7 +2,7 @@ import type { SerializedNode } from '../src'
 import { renderToString } from '@vue/server-renderer'
 import { describe, expect, it } from 'vitest'
 import { createSSRApp, h } from 'vue'
-import { normalizeChat, renderChatMarkdown, RichRenderer } from '../src'
+import { chatSides, normalizeChat, renderChatMarkdown, RichRenderer } from '../src'
 
 const user = { id: 'u', kind: 'user', name: '小明' }
 const agent = { id: 'a', kind: 'agent' }
@@ -139,6 +139,39 @@ describe('user and user', () => {
     expect(rows.map(row => row.dataset.side)).toEqual(['left', 'right'])
     expect(rows.map(row => row.querySelector('.hlx-chat-author')!.textContent)).toEqual(['小明', '小華'])
     expect(rows.every(row => row.querySelector('.hlx-chat-bubble') && row.querySelector('.hlx-chat-avatar'))).toBe(true)
+  })
+})
+
+describe('where it starts', () => {
+  it('mirrors the sides so the first message is on the side it says', async () => {
+    const sides = async (node: SerializedNode) => [
+      ...(await ssr(node)).querySelectorAll<HTMLElement>('.hlx-chat-row'),
+    ].map(row => row.dataset.side)
+    const between = chat('user-user', [user, other], [
+      message('u', '甲', '1'),
+      message('o', '乙', '2'),
+      message('u', '甲', '3'),
+    ])
+    expect(await sides({ ...between, start: 'right' })).toEqual(['right', 'left', 'right'])
+    expect(await sides({ ...between, start: 'left' })).toEqual(['left', 'right', 'left'])
+    // The user on the left and the agent on the right, when the chat says to start on the left.
+    const withAgent = chat('user-agent', [user, agent], [
+      message('u', '問', '1'),
+      message('a', '答', '2'),
+    ])
+    expect(await sides({ ...withAgent, start: 'left' })).toEqual(['left', 'right'])
+    expect(await sides(withAgent)).toEqual(['right', 'left'])
+    expect(await sides({ ...withAgent, start: 'up' })).toEqual(['right', 'left'])
+    // Who is a bubble stays with who they are, not with the side.
+    const html = await ssr({ ...withAgent, start: 'left' })
+    expect(html.querySelector('[data-side="left"] .hlx-chat-bubble')).not.toBeNull()
+    expect(html.querySelector('[data-side="right"] .hlx-chat-article')).not.toBeNull()
+  })
+
+  it('keeps start only when it is a side', () => {
+    expect(normalizeChat({ start: 'right' }).start).toBe('right')
+    expect(normalizeChat({ start: 'middle' })).not.toHaveProperty('start')
+    expect(chatSides(normalizeChat({ variant: 'user-user', start: 'right' }))).toEqual([])
   })
 })
 

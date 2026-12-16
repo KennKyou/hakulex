@@ -20,7 +20,7 @@ const info = JSON.parse(readFileSync(join(dirname(pkgPath), 'info.json'), 'utf8'
 // The names the maps use, read from the maps themselves, and the set's plain file for the rest.
 const maps = readFileSync(join(root, 'packages/renderer/src/code-snippet/file-kind.ts'), 'utf8')
 const names = new Set(['document'])
-for (const block of maps.matchAll(/const (?:EXTENSION|LANGUAGE)_ICONS[^{]*\{([^}]*)\}/g)) {
+for (const block of maps.matchAll(/const (?:EXTENSION|LANGUAGE|FORMAT|MIME)_ICONS[^{]*\{([^}]*)\}/g)) {
   for (const [, name] of block[1].matchAll(/:\s*'([\w-]+)'/g))
     names.add(name)
 }

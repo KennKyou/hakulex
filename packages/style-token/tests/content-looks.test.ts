@@ -53,6 +53,9 @@ describe('inline elements', () => {
 
   it('sweep a highlight in with the accent\'s tint as it scrolls in, and show it at once while editing', () => {
     expect(value('.hlx-root .hlx-highlight', '--hlx-highlight-color')).toBe('var(--hlx-color-accent-light)')
+    // The <mark> around it drops the browser's yellow and black text, unreadable in dark mode.
+    expect(value('.hlx-root mark', 'background')).toBe('transparent')
+    expect(value('.hlx-root mark', 'color')).toBe('inherit')
     expect(value('.hlx-root .hlx-highlight', 'background')).toBe('linear-gradient(120deg, var(--hlx-highlight-color) 50%, transparent 50%) 110% 0 / 200% 100% no-repeat')
     expect(value('.hlx-root .hlx-highlight', 'background-position')).toBe('calc((1 - var(--hlx-highlighted)) * 110%) 0')
     // Shown, unless the browser can sweep it in, which @supports below starts from 0.

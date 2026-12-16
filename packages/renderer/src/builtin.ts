@@ -106,6 +106,7 @@ function renderLink(node: SerializedNode, ctx: RenderContext): VNodeChild {
       : resolveHref(url)
   if (!href)
     return h('span', children)
+  const icon = ctx.linkIcon?.(href)
   return h('a', {
     class: contentTheme.link,
     href,
@@ -119,7 +120,21 @@ function renderLink(node: SerializedNode, ctx: RenderContext): VNodeChild {
     title: typeof node.title === 'string' && node.title
       ? node.title
       : undefined,
-  }, children)
+  }, icon
+    ? [
+        h('img', {
+          'class': 'hlx-link-icon',
+          'src': icon,
+          'alt': '',
+          'width': 16,
+          'height': 16,
+          'loading': 'lazy',
+          'decoding': 'async',
+          'aria-hidden': 'true',
+        }),
+        ...children,
+      ]
+    : children)
 }
 
 /** What a stored reading means: nothing usable when it is not text or is blank. */

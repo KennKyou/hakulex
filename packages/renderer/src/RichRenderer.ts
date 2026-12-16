@@ -8,7 +8,7 @@ import type { PollAdapter, PollState } from './poll-adapter'
 import type { Prerendered } from './prerender'
 import type { RenderOptions } from './render'
 import type { NodeRenderer, SerializedDocument } from './types'
-import type { DocLinkResolver } from './url'
+import type { DocLinkResolver, LinkIconResolver } from './url'
 import { CONTENT_CLASS, ROOT_CLASS, themeStyle } from '@hakulex/style-token'
 import { computed, defineComponent, h, provide } from 'vue'
 import { DynamicSettingsKey } from './dynamic'
@@ -94,6 +94,12 @@ export const RichRenderer = defineComponent({
      * same on server and client, so hydration matches.
      */
     resolveDocLink: { type: Function as PropType<DocLinkResolver>, default: undefined },
+    /**
+     * An icon before each link to another site, such as its favicon: given the address and its
+     * host, return an image URL the site serves, or null for none. Without it, links are text
+     * only. Give the same on server and client, so hydration matches.
+     */
+    linkIcon: { type: Function as PropType<LinkIconResolver>, default: undefined },
   },
   setup(props) {
     provide(PrerenderedKey, () => props.prerendered)
@@ -111,6 +117,7 @@ export const RichRenderer = defineComponent({
       headingIds: props.headingIds,
       messages: messages.value,
       resolveDocLink: props.resolveDocLink,
+      linkIcon: props.linkIcon,
     }))
 
     // Only when there is something: SSR writes an empty style attribute for an undefined one.

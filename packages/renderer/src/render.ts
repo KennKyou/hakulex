@@ -1,14 +1,15 @@
 import type { VNodeChild } from 'vue'
 import type { RendererMessages } from './messages/types'
 import type { NodeRenderer, RenderContext, SerializedDocument, SerializedNode } from './types'
-import type { DocLinkResolver } from './url'
+import type { DocLinkResolver, LinkIconResolver } from './url'
 import { Fragment, h } from 'vue'
 import { builtinRenderers } from './builtin'
 import { collectFootnotes } from './footnote'
+import { isSafeImageSrc } from './image/src'
 import { zhTW } from './messages/zh-TW'
 import { blockAnchorId, createSlugger } from './slug'
 import { toRenderableTree } from './unknown'
-import { resolveHref } from './url'
+import { isSiteHref, linkHost, resolveHref } from './url'
 
 export interface RenderOptions {
   /** Added to (and overriding) `builtinRenderers`, keyed by node type. */
@@ -28,6 +29,24 @@ export interface RenderOptions {
    * readers follow. Without it, or when it returns nothing, such a link shows as plain text.
    */
   resolveDocLink?: DocLinkResolver
+  /**
+   * Gives a link to another site an icon before its text, such as that site's favicon, which
+   * the site serves itself. Without it, links are text only.
+   */
+  linkIcon?: LinkIconResolver
+}
+
+/** The checked icon for a link that leaves the site, or undefined. */
+function linkIconFor(href: string, resolver: LinkIconResolver | undefined): string | undefined {
+  if (!resolver || isSiteHref(href))
+    return undefined
+  const host = linkHost(href)
+  if (!host)
+    return undefined
+  const icon = resolver(href, host)
+  return isSafeImageSrc(icon)
+    ? icon
+    : undefined
 }
 
 const warned = new Set<string>()
@@ -81,6 +100,7 @@ export function renderDocument(doc: SerializedDocument, options: RenderOptions =
       once,
       messages,
       resolveHref: href => resolveHref(href, options.resolveDocLink),
+      linkIcon: href => linkIconFor(href, options.linkIcon),
     }
     // Types come from stored content: `constructor` is not a renderer.
     const renderer = Object.hasOwn(renderers, node.type)
