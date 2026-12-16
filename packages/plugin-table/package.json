@@ -41,14 +41,14 @@
     "dev:build": "vite build --watch"
   },
   "peerDependencies": {
-    "lexical": "^0.53.0",
+    "lexical": "^0.54.0",
     "vue": "^3.5.0"
   },
   "dependencies": {
     "@hakulex/editor": "workspace:*",
     "@hakulex/vue-lexical": "workspace:*",
-    "@lexical/table": "^0.53.0",
-    "@lexical/utils": "^0.53.0",
+    "@lexical/table": "^0.54.0",
+    "@lexical/utils": "^0.54.0",
     "@lucide/vue": "^1.66.0",
     "reka-ui": "^2.11.0"
   },
@@ -65,6 +65,6 @@
     "types": "./dist/index.d.ts"
   },
   "devDependencies": {
-    "lexical": "^0.53.0"
+    "lexical": "^0.54.0"
   }
 }

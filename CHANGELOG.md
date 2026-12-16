@@ -8,6 +8,15 @@
 
 - **renderer**：`RichRenderer` 新增 `imageSources` prop，讓網站替內文圖片與圖庫圖片加上 `srcset` 和 `sizes`，瀏覽器就能依螢幕寬度載入合適的尺寸。每張圖片會呼叫一次，參數是圖片的網址、寬高，以及它在哪裡：單張圖片（`kind: 'image'`，有設定時帶 `displayWidth` 百分比）或圖庫裡的一張（`kind: 'gallery'`，帶 `layout`、`perView` 與張數）。回傳 `{ srcset, sizes }`，或回傳 `undefined` 讓這張維持原樣；空字串不會加上去。`src`、寬高、點圖開啟（`onImageClick`）都不變。伺服器和瀏覽器要給同一個函式，hydration 才會一致。不給時和以前一模一樣；編輯器裡的圖片不受影響。匯出型別 `ImageSourcesResolver`、`ImageSourceRequest`、`ImageSources`。
 
+### 變更
+
+- 所有套件改用 Lexical 0.54（`lexical` 和 `@lexical/*` 從 `^0.53.0` 升到 `^0.54.0`，peer dependency 也是）。使用 hakulex 的專案要一起把 Lexical 升到 0.54。
+- **editor**：跟著 Lexical 0.54，從 Markdown 匯入時，中日韓標點旁的 `**`、`*`、`~~` 照作者的意思讀，例如 `**你好。**世界` 現在是粗體，以前會留下字面上的星號。匯出照舊寫成嚴格 CommonMark 也讀得懂的 Markdown。
+
+### 修正
+
+- **editor**：Lexical 0.54 匯出 Markdown 時，只在 CommonMark 會讀成連結的地方跳脫 `[`。文字裡打的 `[^1]` 因此不再被跳脫，讀回來會變成註腳。現在一般文字裡看起來像註腳的 `[^…]` 會寫成 `\[^…]`，讀回來仍是文字；行內程式碼照原樣。
+
 ## 0.5.0 - 2026-12-08
 
 ### 新增
