@@ -5,13 +5,16 @@ import { Fragment, h } from 'vue'
 import { builtinRenderers } from './builtin'
 import { collectFootnotes } from './footnote'
 import { zhTW } from './messages/zh-TW'
-import { createSlugger } from './slug'
+import { blockAnchorId, createSlugger } from './slug'
 import { toRenderableTree } from './unknown'
 
 export interface RenderOptions {
   /** Added to (and overriding) `builtinRenderers`, keyed by node type. */
   renderers?: Record<string, NodeRenderer>
-  /** Give headings slug ids for anchors / tables of contents. Default true. */
+  /**
+   * Give headings slug ids for anchors / tables of contents, and headings with a block ID
+   * a `block-<id>` anchor too. Default true.
+   */
   headingIds?: boolean
   /**
    * What the renderer says to readers, from `resolveRendererMessages(locale, messages)`.
@@ -45,6 +48,7 @@ export function renderDocument(doc: SerializedDocument, options: RenderOptions =
     ? null
     : createSlugger()
 
+  const blockAnchors = new Set<string>()
   const root = toRenderableTree(doc.root)
   const footnotes = collectFootnotes(root)
   const seen = new Set<string>()
@@ -56,6 +60,16 @@ export function renderDocument(doc: SerializedDocument, options: RenderOptions =
       parent,
       renderChildren: child => (child.children ?? []).map((grandchild, i) => renderNode(grandchild, child, `${key}.${i}`)),
       headingId: text => slug?.(text),
+      blockAnchorId: (target) => {
+        const id = slug
+          ? blockAnchorId(target)
+          : undefined
+        // A block pasted twice may carry the same ID: the first one keeps it.
+        if (!id || blockAnchors.has(id))
+          return undefined
+        blockAnchors.add(id)
+        return id
+      },
       footnotes,
       once,
       messages,

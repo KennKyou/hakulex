@@ -2,6 +2,17 @@
 
 `@hakulex/*` 的 22 個套件一起發布，用同一個版本號，所以共用這一份紀錄。由新到舊。
 
+## 未發布
+
+### 新增
+
+- **renderer**：有區塊 ID（編輯器的 `@hakulex/plugin-block-id` 存在 `$.blockId`）的標題，多輸出一個 `<span id="block-<區塊 ID>" class="hlx-block-anchor" aria-hidden="true">`，放在標題最前面。標題改名後文字 slug 會變，但 `#block-<區塊 ID>` 不變，可以當作長期連結。標題本身的 `id`（文字 slug）和左側的錨點連結都照舊，舊連結不受影響。區塊 ID 只接受 1–64 個英數字、`_`、`-`；同一份文件裡重複的區塊 ID 只有第一個輸出；`headingIds: false` 時不輸出。新增匯出 `blockAnchorId(node)`，`RenderContext` 多了可省略的 `blockAnchorId(node)` 給自訂 renderer 用。
+- **renderer**：匯出 `validateHref(href)`（`validateUrl` 接受的之外，也接受站內路徑、相對路徑、`#錨點`、`?查詢`）與 `isSiteHref(href)`（沒有自己的協定或主機、留在同一個網站的 href）。
+
+### 修正
+
+- **renderer**：`link`、`autolink` 的站內連結不再變成純文字。以前只有 http(s)、mailto、tel 的完整網址會輸出 `<a>`，`/website/banner`、`./next`、`../faq`、`#忘記密碼`、`?page=2` 都變成 `<span>`；現在會輸出 `<a>`，站內連結不加 `rel`（保留 referrer），離站連結（包括 `//example.com` 這種）照舊加 `rel="noopener noreferrer"`。`javascript:`、`data:`、`vbscript:`、`file:` 等協定仍然擋下，夾 tab、換行、前導空白或控制字元的寫法也一樣，空白的網址也不輸出連結。完整網址的輸出和以前一模一樣。編輯器的連結編輯框仍用 `validateUrl`，作者在編輯器裡還是只能輸入完整網址。
+
 ## 0.6.0 - 2026-12-16
 
 ### 新增

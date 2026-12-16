@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { renderToString } from '@vue/server-renderer'
 import { describe, expect, it } from 'vitest'
 import { createSSRApp, h } from 'vue'
-import { RichRenderer } from '../src'
+import { blockAnchorId, RichRenderer } from '../src'
 
 /*
  * A heading with an id links to itself from its left
@@ -11,13 +11,18 @@ import { RichRenderer } from '../src'
  */
 
 const text = (value: string): SerializedNode => ({ type: 'text', text: value, format: 0 })
-function heading(tag: string, value: string): SerializedNode {
+function heading(tag: string, value: string, blockId?: unknown): SerializedNode {
   return {
     type: 'heading',
     tag,
     children: [
       text(value),
     ],
+    ...(blockId === undefined
+      ? {}
+      : {
+          $: { blockId },
+        }),
   }
 }
 
@@ -63,6 +68,71 @@ describe('heading anchors', () => {
       heading('h1', 'x'),
     ], { headingIds: false })
     expect(html.querySelector('.hlx-heading-anchor')).toBeNull()
+  })
+})
+
+describe('block id anchors', () => {
+  it('give a heading with a block ID a second target named after it, keeping the slug', async () => {
+    const html = await ssr([
+      heading('h2', '忘記密碼', 'aB3_x-9Z'),
+    ])
+    const element = html.querySelector('h2')!
+    // The slug stays the heading's id, so links to it keep working.
+    expect(element.id).toBe('忘記密碼')
+    expect(element.querySelector('.hlx-heading-anchor')!.getAttribute('href')).toBe('#忘記密碼')
+    const target = element.firstElementChild!
+    expect(target.tagName).toBe('SPAN')
+    expect(target.id).toBe('block-aB3_x-9Z')
+    expect(target.classList.contains('hlx-block-anchor')).toBe(true)
+    expect(target.getAttribute('aria-hidden')).toBe('true')
+    // Adds no text: the heading still reads and copies as itself.
+    expect(element.textContent).toBe('忘記密碼')
+  })
+
+  it('stay the same when the heading is renamed', async () => {
+    const before = await ssr([
+      heading('h2', '忘記密碼', 'k3yId001'),
+    ])
+    const after = await ssr([
+      heading('h2', '重設密碼', 'k3yId001'),
+    ])
+    expect(before.querySelector('h2')!.id).not.toBe(after.querySelector('h2')!.id)
+    expect(before.querySelector('#block-k3yId001')).not.toBeNull()
+    expect(after.querySelector('#block-k3yId001')).not.toBeNull()
+  })
+
+  it('are left out without a usable block ID, for a repeated one, and when heading ids are off', async () => {
+    const html = await ssr([
+      heading('h2', 'none'),
+      heading('h2', 'empty', ''),
+      heading('h2', 'number', 42),
+      heading('h2', 'unsafe', 'a b"><script>'),
+      heading('h2', 'first', 'dup'),
+      heading('h2', 'second', 'dup'),
+    ])
+    const anchors = [
+      ...html.querySelectorAll('.hlx-block-anchor'),
+    ]
+    expect(anchors.map(anchor => anchor.id)).toEqual(['block-dup'])
+    expect(anchors[0].closest('h2')!.id).toBe('first')
+
+    const off = await ssr([
+      heading('h2', 'x', 'abc'),
+    ], { headingIds: false })
+    expect(off.querySelector('.hlx-block-anchor')).toBeNull()
+  })
+
+  it('read the block ID the way the editor stores it', () => {
+    expect(blockAnchorId({
+      $: { blockId: 'Ab12-_xy' },
+    })).toBe('block-Ab12-_xy')
+    expect(blockAnchorId({})).toBeUndefined()
+    expect(blockAnchorId({ $: null })).toBeUndefined()
+    expect(blockAnchorId({
+      $: {
+        blockId: 'x'.repeat(65),
+      },
+    })).toBeUndefined()
   })
 })
 
