@@ -2,7 +2,7 @@
 
 `@hakulex/*` 的 22 個套件一起發布，用同一個版本號，所以共用這一份紀錄。由新到舊。
 
-## 未發布
+## 0.8.0 - 2026-12-16
 
 ### 新增
 
@@ -12,7 +12,7 @@
 
 ### 修正
 
-- **style-token**：螢光標記（`<mark><span class="hlx-highlight">`）不再被瀏覽器預設的 `<mark>` 樣式蓋掉。以前 `<mark>` 是瀏覽器的黃底，深色模式下變成淺色字配黃底，幾乎看不到字；淺色模式也看不到原本設計的強調色刷色。現在 `.hlx-root mark` 背景透明、文字顏色沿用，螢光效果回到 `--hlx-color-accent-light` 的刷色（深淺色都跟著主題）。網站想要別的顏色，設 `--hlx-host-color-accent-light` 即可。
+- **style-token**：螢光標記（`<mark><span class="hlx-highlight">`）在深色模式看得清楚，也回到螢光筆的黃色。以前 `<mark>` 帶著瀏覽器預設的黃底，深色模式變成淺色字配亮黃底，幾乎看不到字。現在 `.hlx-root mark` 背景透明、文字顏色沿用，螢光由 `.hlx-highlight` 的刷色負責：淺色模式 `rgb(253 224 71 / 0.85)`，深色模式較深的半透明黃 `rgb(234 179 8 / 0.45)`（配淺色字對比約 6:1）。網站可用新的 `--hlx-host-color-highlight` 換成自己的顏色。
 
 ### 變更
 
@@ -24,7 +24,6 @@
   - 投票結果的長條：出現時從 0 長到比例，票數變動時平滑移動。
   - 小地方：複製按鈕的打勾彈入、程式碼片段分頁的底色、工具列與區塊把手按鈕的 hover 底色、區塊把手第一次出現、圖表提示框出現，都加上 120–160ms 的過場。
 - **e2e**：Playwright 預設以 `reducedMotion: 'reduce'` 執行，量測不會量到動畫中途；測試過場本身的案例用 `page.emulateMedia` 打開。
-
 - **style-token**：摺疊區塊（`<details class="hlx-details">`）展開與收合改成平滑的高度過場加淡入淡出，箭頭與內容同步轉動，summary 右邊的線與左側導引線用 transform 收放；renderer 和編輯器都適用。以前內容在第一格就整塊跳出（收合時則整塊消失），只有 padding 和箭頭慢慢動，收合時線條還要等約 370ms 才回來，看起來卡卡的。現在用 `::details-content` 與 `interpolate-size: allow-keywords`（展開 280ms、收合 200ms），不需要 JavaScript；沒有 JS、`prefers-reduced-motion: reduce`，或瀏覽器不支援 `::details-content`／`interpolate-size` 時，內容直接開合（箭頭與線條在允許動態時仍會轉動）。移除 `@property --hlx-details-progress`、`--hlx-details-content-progress` 與 `--hlx-details-line`、`--hlx-details-guide`；有自訂樣式讀這幾個變數的，改用 `.hlx-details[open]` 選擇器。`.hlx-details-body` 的 padding 固定為 `0.875em 0 1.25em calc(1.25rem + var(--hlx-space-sm))`。
 
 ## 0.7.0 - 2026-12-16

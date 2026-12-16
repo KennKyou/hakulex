@@ -51,8 +51,9 @@ describe('inline elements', () => {
     expect(value('.hlx-root .hlx-link:hover', 'text-decoration-color')).toBe('var(--hlx-color-link)')
   })
 
-  it('sweep a highlight in with the accent\'s tint as it scrolls in, and show it at once while editing', () => {
-    expect(value('.hlx-root .hlx-highlight', '--hlx-highlight-color')).toBe('var(--hlx-color-accent-light)')
+  it('sweep a highlight in with a highlighter\'s yellow as it scrolls in, and show it at once while editing', () => {
+    expect(value('.hlx-root .hlx-highlight', '--hlx-highlight-color')).toBe('var(--hlx-host-color-highlight, rgb(253 224 71 / 0.85))')
+    expect(value('.hlx-root[data-color-scheme=\'dark\'] .hlx-highlight', '--hlx-highlight-color')).toBe('var(--hlx-host-color-highlight, rgb(234 179 8 / 0.45))')
     // The <mark> around it drops the browser's yellow and black text, unreadable in dark mode.
     expect(value('.hlx-root mark', 'background')).toBe('transparent')
     expect(value('.hlx-root mark', 'color')).toBe('inherit')
