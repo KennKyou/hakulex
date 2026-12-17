@@ -194,6 +194,7 @@ const agent = useAgent({ model: scriptedModel([[{ text: 'Nothing to change.' }]]
 writeFileSync(join(app, 'ssr.mjs'), `import { createAgent, ensureBlockIds, scriptedModel } from '@hakulex/agent-core'
 import { $toMarkdown, allHeadlessNodes } from '@hakulex/headless'
 import { createDefaultRegistry, deserializeFromXml, serializeToXml } from '@hakulex/litexml'
+import { checkMarkdown, documentToMarkdown, markdownToDocument } from '@hakulex/markdown'
 import { RichRenderer } from '@hakulex/renderer'
 import { createHeadlessEditor } from '@lexical/headless'
 import { renderToString } from '@vue/server-renderer'
@@ -220,6 +221,12 @@ const editor = createHeadlessEditor({ nodes: allHeadlessNodes, onError: (error) 
 const markdown = editor.parseEditorState(JSON.stringify(doc)).read(() => $toMarkdown())
 if (!markdown.includes('## Release check'))
   throw new Error(\`unexpected Markdown: \${markdown}\`)
+
+// Markdown both ways, special blocks included.
+const steps = '::::steps\\n:::step{#s1 title="One"}\\nDo this.\\n:::\\n::::\\n'
+const read = markdownToDocument(steps)
+if (read.root.children[0]?.type !== 'steps' || documentToMarkdown(read) !== steps || checkMarkdown(steps).length > 0)
+  throw new Error(\`Markdown did not come back: \${documentToMarkdown(read)}\`)
 
 // The agent core has no Vue and no browser in it: a whole turn, here, with a model that answers from a script.
 let held = ensureBlockIds(doc)

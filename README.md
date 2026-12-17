@@ -140,6 +140,7 @@ defineProps<{ doc: SerializedEditorState }>()
 | `@hakulex/litexml` | 在文件 JSON 和 LiteXML 之間轉換；LiteXML 是給 AI 讀寫的精簡 XML 格式。 |
 | `@hakulex/litexml-cli` | `litexml` 指令：在終端機把 LiteXML 或文件 JSON 轉成 HTML、JSON 或 Markdown。 |
 | `@hakulex/headless` | 不需要瀏覽器就能讀取文件並轉成 Markdown，主要用在伺服器。 |
+| `@hakulex/markdown` | 在文件 JSON 和 Markdown 之間雙向轉換，特殊區塊用 directive 寫法（`:::steps`），在 Node 和瀏覽器都能執行。 |
 | `@hakulex/agent-core` | AI 協作的核心，不含畫面：模型怎麼看到文件、怎麼提出修改、修改怎麼逐項接受或拒絕，以及對話迴圈。不依賴 Vue。 |
 | `@hakulex/agent-chat` | 和 AI 討論文件的聊天面板：對話、AI 正在做的事和輸入框。搭配 `@hakulex/plugin-agent` 使用。 |
 

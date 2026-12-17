@@ -34,6 +34,10 @@ const markdown = editor.parseEditorState(JSON.stringify(article)).read(() => $to
 </template>
 ```
 
+## 轉回文件
+
+這裡寫出的 Markdown 是給人和模型讀的，特殊區塊只留下文字，轉不回原本的文件。要能雙向轉換，用 [`@hakulex/markdown`](https://hakulex.dev/packages/markdown)。
+
 ## 授權
 
 [MIT](./LICENSE)。部分程式碼改寫自 [haklex](https://github.com/Innei/haklex)，詳見 [NOTICE](./NOTICE)。

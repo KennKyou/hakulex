@@ -1,0 +1,124 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`a document comes back from Markdown unchanged > with what Markdown writes in its own syntax 1`] = `
+"# 標題
+
+## 圖片尺寸 {#blk_size}
+
+### 有 **粗體** 的標題 {#blk_x}
+
+有段落 ID 的段落 {#blk_p}
+
+普通 **粗體** *斜體* ~~刪除~~ :u[底線] \`code\` :sub[下] :sup[上] :mark[標記] **_粗斜_** **粗&#x20;**&#x5C3E;
+
+連到 [Banner 的尺寸](doc:doc_002#blk_banner_size)、[外部](https://example.com "範例")、[站內](/website/banner)、:a[新分頁]{href="https://x.test" target="_blank" rel="noopener"}
+
+時間 10:30，比例 a:b，網址 https://example.com，冒號 :mention\\[假的]{a=1} 與 :b 與 note:Click
+
+像 Markdown 的文字：\\*星號\\* \\_底線\\_ \\[方括號] # 井號 1. 數字 - 減號 > 大於 \\ 反斜線 \\\`反引號\\\` \\~\\~波浪\\~\\~ | 直線
+
+\`\`\`litexml
+<p>結尾像 ID 的文字 {#not_an_id}</p>
+\`\`\`
+
+第一行\\
+第二行
+
+::p
+
+---
+
+> 一段引言
+
+\`\`\`litexml
+<blockquote>[!NOTE] 看起來像提示</blockquote>
+\`\`\`
+
+- 一
+- 二
+  - 二之一
+- 三
+
+1. 第一
+2. 第二
+
+- [x] 做完
+- [ ] 還沒
+
+| 裝置 | 尺寸           |
+| ---- | -------------- |
+| 桌機 | **1920** × 600 |
+| 手機 |                |
+
+:::codeblock{lang="mermaid"}
+\`\`\`
+graph TD
+\`\`\`
+:::
+
+\`\`\`
+no language
+\`\`\`
+
+\`\`\`\`md {#blk_code}
+\`\`\`
+inner fence
+\`\`\`
+\`\`\`\`
+
+> [!TIP]
+> 提示的第一段
+>
+> 第二段
+
+:::alert{#blk_alert type="caution"}
+有 ID 的提示
+:::
+
+> [!NOTE]
+>
+> - 以清單開頭
+
+:::banner{type="warning"}
+Banner
+:::
+
+:::::details{summary="含 &#x22;引號&#x22; 與 } 的摘要" open="false"}
+內容
+
+::::steps
+:::step{#s1 title="巢狀步驟"}
+步驟內容
+
+> [!WARNING]
+> 步驟裡的提示
+:::
+::::
+:::::
+
+![Banner 畫面](assets/banner.png "說明")
+
+![](assets/plain.png)
+
+::attachment{src="assets/a b.pdf" name="報價單 (最終).pdf" size="1310"}
+
+:::poll{poll-id="p1" mode="single"}
+::question[這篇文件有 \\*幫助\\* 嗎？]
+::option[有幫助 \\[1\\]]{#yes}
+::option[沒有幫助]{#no}
+:::
+
+::::chat{variant="user-user" start="right"}
+::participant{#u1 kind="user" name="Ken"}
+::participant{#u2 kind="user" name="Ann"}
+::message[一行]{#m1 participant="u1"}
+
+:::message{#m2 participant="u2"}
+\`\`\`
+第一行
+第二行
+\`\`\`
+:::
+::::
+"
+`;

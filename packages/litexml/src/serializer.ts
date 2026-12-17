@@ -50,6 +50,17 @@ export function serializeToXml(
   return `<doc>\n${renderXml(content, 1, options)}</doc>\n`
 }
 
+/**
+ * The document as LiteXML elements, before they are written out as text: for a program that
+ * writes the same content in another form (`@hakulex/markdown` does). `renderXml` turns them into
+ * the text `serializeToXml` gives, without the `<doc>` around it.
+ */
+export function serializeToContent(state: SerializedEditorState, registry: LitexmlRegistry): XmlContent[] {
+  const root = state.root as any
+  const children: SerializedLexicalNode[] = root.children ?? []
+  return serializeSiblings(children, createWriterContext(registry))
+}
+
 export function serializeNodesToXml(
   nodes: SerializedLexicalNode[],
   registry: LitexmlRegistry,
