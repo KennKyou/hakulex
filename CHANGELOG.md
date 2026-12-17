@@ -1,6 +1,13 @@
 # 更新紀錄
 
-`@hakulex/*` 的 22 個套件一起發布，用同一個版本號，所以共用這一份紀錄。由新到舊。
+`@hakulex/*` 的 23 個套件一起發布，用同一個版本號，所以共用這一份紀錄。由新到舊。
+
+## 0.9.0 - 2026-12-17
+
+### 新增
+
+- **markdown**：新套件 `@hakulex/markdown`，在文件 JSON 和 Markdown 之間雙向轉換，在 Node 和瀏覽器都能執行，不需要編輯器。`markdownToDocument(markdown)`、`documentToMarkdown(document)`、`checkMarkdown(markdown)`，都可以傳 `{ registry }`。特殊區塊用 generic directive 寫法，名稱與屬性就是 LiteXML 的標籤與屬性：`::::steps` 包 `:::step{#s1 title="…"}`、`::attachment{src=… name=…}`、`:::details{summary=…}`、`:::poll` 裡的 `::question[…]`／`::option[…]{#id}`、`:::chat` 裡的 `::participant`／`::message`、`:mention[…]{platform=… handle=…}`；標題與段落的區塊 ID 寫成 `{#blk_x}`，提示框用 GitHub 的 `> [!TIP]`。巢狀時外層冒號要比內層多；一般文字裡的冒號（`10:30`、`a:b`）照常是文字。Markdown 寫不出來的內容放進 ```` ```litexml ```` fence，所以每一種節點轉回來都不會少東西。`@hakulex/headless` 的 `$toMarkdown` 以前寫的 `::: steps`（冒號後有空格、內外層一樣多冒號）也讀得懂。`checkMarkdown` 回報不認得的區塊、沒關的區塊、關不到任何區塊的一行冒號、缺少的必要屬性、放錯位置的區塊與 litexml fence 裡的錯，附行與欄。
+- **litexml**：匯出 `serializeToContent(document, registry)`（寫成文字之前的 LiteXML 元素）與 `renderXml(content)`。
 
 ## 0.8.0 - 2026-12-16
 
