@@ -178,6 +178,10 @@ export const packages: PackageEntry[] = [
     description: '在文件 JSON 和 LiteXML 之間轉換，LiteXML 是給 AI 讀寫的精簡 XML 格式。',
   }),
   pack({
+    id: 'markdown',
+    description: '在文件 JSON 和 Markdown 之間雙向轉換，步驟、提示框、附件這些特殊區塊也寫得出來，轉回來不會少東西。在 Node 和瀏覽器都能執行；這裡把一段 Markdown 讀成文件，再用 renderer 顯示。',
+  }),
+  pack({
     id: 'litexml-cli',
     description: 'litexml 指令，在終端機把 LiteXML 或文件 JSON 轉成 HTML、JSON 或 Markdown。',
     commands: `# 轉成排版好的 HTML，並用瀏覽器打開

@@ -33,6 +33,10 @@ const xml = serializeToXml(article, createDefaultRegistry())
 
 讀取時不會檢查這個編號和 `src` 是不是原本的那一對：LiteXML 手上只有這一段文字，沒有可以比對的文件。讓模型改寫文件時，這項檢查由 [`@hakulex/agent-core`](https://hakulex.dev/packages/agent-core) 負責。
 
+## 元素
+
+`serializeToContent(document, registry)` 回傳寫成文字之前的 LiteXML 元素（`XmlContent[]`），給要把同樣的內容寫成另一種格式的程式用（[`@hakulex/markdown`](https://hakulex.dev/packages/markdown) 就是這樣做的）；`renderXml(content)` 把它們寫成和 `serializeToXml` 相同的文字（不含外層的 `<doc>`）。
+
 ## 檢查
 
 `deserializeFromXml` 和 `deserializeNodesFromXml` 讀取時很寬鬆：格式有錯會盡量讀，不認得的標籤會略過，不會報錯。要知道一段 LiteXML 哪裡寫錯（例如檢查程式或模型產生的內容），用 `checkXml`：
