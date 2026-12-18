@@ -2,6 +2,12 @@
 
 `@hakulex/*` 的 23 個套件一起發布，用同一個版本號，所以共用這一份紀錄。由新到舊。
 
+## 未發布
+
+### 修正
+
+- **markdown**：`:mention` 的 `platform` 可以寫平台名稱：`github`、`x`／`twitter`、`instagram`、`youtube`、`discord`、`telegram`、`threads`、`reddit`、`bilibili`（大小寫不拘），讀進來時換成提及儲存用的平台代碼（`GH`、`TW`、`IG`…），renderer 才會連到帳號。以前寫 `platform=github` 會原樣存下，畫面只剩沒有連結的 `@名字`。README 的範例也改成 `platform=GH`，並列出全部代碼。
+
 ## 0.9.0 - 2026-12-17
 
 ### 新增

@@ -111,3 +111,29 @@ export const LEGACY_BANNERS = new Set([
   'error',
   'danger',
 ])
+
+/**
+ * Mentions store a platform's code (`GH`), as the editor's mention menu and the renderer know
+ * them. People write the name (`github`), so reading takes either, in any case.
+ */
+const MENTION_PLATFORM_NAMES: Record<string, string[]> = {
+  BL: ['bilibili'],
+  DC: ['discord'],
+  GH: ['github'],
+  IG: ['instagram'],
+  RD: ['reddit'],
+  TG: ['telegram'],
+  TH: ['threads'],
+  TW: ['x', 'twitter'],
+  YT: ['youtube'],
+}
+
+/** The code for a platform written as its code or name; a platform hakulex has no name for, as written. */
+export function mentionPlatform(written: string): string {
+  const lower = written.trim().toLowerCase()
+  for (const [code, names] of Object.entries(MENTION_PLATFORM_NAMES)) {
+    if (code.toLowerCase() === lower || names.includes(lower))
+      return code
+  }
+  return written
+}

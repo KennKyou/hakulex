@@ -70,7 +70,7 @@ if (problems.length === 0)
 | 圖庫 | `:::gallery{layout=grid}`，裡面一行一張圖片 |
 | 投票 | `:::poll{poll-id=p1 mode=single}`，裡面 `::question[問題]`、`::option[選項]{#o1}` |
 | 對話 | `:::chat{variant=user-agent}`，裡面 `::participant{#u1 kind=user name=Ken}`、`::message[內容]{participant=u1}` |
-| 提及 | `:mention[Ken]{platform=github handle=KennKyou}` |
+| 提及 | `:mention[Ken]{platform=GH handle=KennKyou}`：`platform` 是平台代碼（`GH`、`TW`、`IG`、`YT`、`DC`、`TG`、`TH`、`RD`、`BL`），也可以寫名稱（`github`、`x`、`twitter`、`instagram`、`youtube`、`discord`、`telegram`、`threads`、`reddit`、`bilibili`，大小寫不拘），讀取時換成代碼 |
 | 底線、上下標、螢光、防雷 | `:u[…]`、`:sup[…]`、`:sub[…]`、`:mark[…]`、`:spoiler[…]` |
 | Mermaid、數學式 | ```` ```mermaid ````、```` ```math ```` |
 

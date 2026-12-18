@@ -44,9 +44,30 @@ describe('markdownToDocument', () => {
       .toBe('<chat variant="user-agent"><participants><participant id="u" kind="user" name="Ken" /><participant id="a" kind="agent" /></participants><messages><message id="m1" participant="u">怎麼換？</message><message id="m2" participant="a">這樣換。</message></messages></chat>')
   })
 
+  it('reads a platform written by name as its code, as mentions store it', () => {
+    const cases: Array<[string, string]> = [
+      ['github', 'GH'],
+      ['GitHub', 'GH'],
+      ['x', 'TW'],
+      ['twitter', 'TW'],
+      ['instagram', 'IG'],
+      ['youtube', 'YT'],
+      ['discord', 'DC'],
+      ['telegram', 'TG'],
+      ['threads', 'TH'],
+      ['reddit', 'RD'],
+      ['bilibili', 'BL'],
+      ['gh', 'GH'],
+    ]
+    for (const [written, code] of cases)
+      expect(read(`:mention[Ken]{platform=${written} handle=KennKyou}\n`)).toBe(`<p><mention platform="${code}" handle="KennKyou">Ken</mention></p>`)
+    // A platform hakulex has no name for stays as written.
+    expect(read(':mention[Ken]{platform=mastodon handle=ken}\n')).toBe('<p><mention platform="mastodon" handle="ken">Ken</mention></p>')
+  })
+
   it('reads mentions and leaves colons in prose as they are', () => {
-    expect(read('問 :mention[Ken]{platform=github handle=KennKyou}，10:30 與 a:b、note:Click、:unknown[x]{y=1}\n'))
-      .toBe('<p>問 <mention platform="github" handle="KennKyou">Ken</mention>，10:30 與 a:b、note:Click、:unknown[x]{y=1}</p>')
+    expect(read('問 :mention[Ken]{platform=GH handle=KennKyou}，10:30 與 a:b、note:Click、:unknown[x]{y=1}\n'))
+      .toBe('<p>問 <mention platform="GH" handle="KennKyou">Ken</mention>，10:30 與 a:b、note:Click、:unknown[x]{y=1}</p>')
   })
 
   it('reads standard Markdown', () => {

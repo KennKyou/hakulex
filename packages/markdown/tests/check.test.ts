@@ -15,7 +15,7 @@ describe('checkMarkdown', () => {
     const markdown = [
       '## 標題 {#blk_a}',
       '',
-      '時間 10:30，比例 a:b，:mention[Ken]{platform=github handle=KennKyou}',
+      '時間 10:30，比例 a:b，:mention[Ken]{platform=GH handle=KennKyou}',
       '',
       '::::steps',
       ':::step{#s1 title="一"}',
@@ -30,6 +30,10 @@ describe('checkMarkdown', () => {
       '```',
     ].join('\n')
     expect(checkMarkdown(markdown)).toEqual([])
+  })
+
+  it('accepts a mention platform written by name', () => {
+    expect(checkMarkdown(':mention[Ken]{platform=github handle=KennKyou}\n')).toEqual([])
   })
 
   it('reports a block name hakulex does not know', () => {
