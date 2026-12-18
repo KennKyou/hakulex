@@ -1,7 +1,7 @@
 {
   "name": "@hakulex/markdown",
   "type": "module",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Convert hakulex documents to and from Markdown, special blocks included, in Node or a browser",
   "author": "Ken (https://github.com/KennKyou)",
   "license": "MIT",
