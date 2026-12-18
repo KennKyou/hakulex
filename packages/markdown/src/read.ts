@@ -1,6 +1,6 @@
 import type { BlockContent, Code, Definition, DefinitionContent, Heading, List, ListItem, Nodes, Paragraph, PhrasingContent, Root, RootContent, Table } from 'mdast'
 import type { ContainerDirective, LeafDirective, TextDirective } from 'mdast-util-directive'
-import { GITHUB_ALERTS, INLINE_TAGS, LEGACY_BANNERS, TEXT_TAGS } from './vocabulary'
+import { GITHUB_ALERTS, INLINE_TAGS, LEGACY_BANNERS, mentionPlatform, TEXT_TAGS } from './vocabulary'
 
 /**
  * Markdown's syntax tree as LiteXML text, which `@hakulex/litexml` then reads into a document.
@@ -323,6 +323,8 @@ class Reader {
           return element('img', attrs)
         if (name === 'math')
           return element('math', attrs, escape(plainText(node)))
+        if (name === 'mention' && attrs.platform)
+          attrs.platform = mentionPlatform(attrs.platform)
         return element(name, attrs, this.inlines(node.children))
       }
       case 'html':
