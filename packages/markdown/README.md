@@ -47,7 +47,7 @@ if (problems.length === 0)
 
 ## 寫法
 
-一般內容照標準 Markdown（CommonMark），加上 GFM 的表格、刪除線與待辦清單。特殊區塊用 [generic directive](https://talk.commonmark.org/t/generic-directives-plugins-syntax/444) 寫法，名稱和屬性就是 LiteXML 的標籤和屬性，學過 LiteXML 不用再學一套：
+一般內容照標準 Markdown（CommonMark），加上 GFM 的表格、刪除線、待辦清單與註腳。特殊區塊用 [generic directive](https://talk.commonmark.org/t/generic-directives-plugins-syntax/444) 寫法，名稱和屬性就是 LiteXML 的標籤和屬性，學過 LiteXML 不用再學一套：
 
 - `:::名稱{屬性}` 到 `:::`：裡面放其他內容的區塊，例如步驟、Banner、折疊。
 - `::名稱[文字]{屬性}`：自己一行的區塊，例如附件、連結卡片、投票選項。
@@ -73,6 +73,7 @@ if (problems.length === 0)
 | 提及 | `:mention[Ken]{platform=GH handle=KennKyou}`：`platform` 是平台代碼（`GH`、`TW`、`IG`、`YT`、`DC`、`TG`、`TH`、`RD`、`BL`），也可以寫名稱（`github`、`x`、`twitter`、`instagram`、`youtube`、`discord`、`telegram`、`threads`、`reddit`、`bilibili`，大小寫不拘），讀取時換成代碼 |
 | 底線、上下標、螢光、防雷 | `:u[…]`、`:sup[…]`、`:sub[…]`、`:mark[…]`、`:spoiler[…]` |
 | Mermaid、數學式 | ```` ```mermaid ````、```` ```math ```` |
+| 註腳 | 內文寫 `[^size]`，另起一行寫 `[^size]: 說明`（GitHub 的寫法） |
 
 一個例子：
 
@@ -100,7 +101,8 @@ if (problems.length === 0)
 2. **一般文字裡的冒號照常寫**：`10:30`、`a:b`、`note:Click` 都是文字。只有段落元素的名稱（`mention`、`u`、`sup`、`spoiler`……）接著 `[` 或 `{` 才是元素，其他的一律當文字。
 3. **區塊裡只有文字的**（投票的問題和選項、對話訊息、程式碼片段的檔案），一行寫在 `[…]` 裡；多行時在區塊裡放一個 code fence。
 4. **其他 LiteXML 區塊**（格線、巢狀文件、圖表、Excalidraw……）用同一條規則寫：`:::名稱{屬性}`。Markdown 真的寫不出來的內容，`documentToMarkdown` 會用 ```` ```litexml ```` code fence 原樣放 LiteXML，讀取時交給 LiteXML，所以轉回來不會少東西。
-5. **舊的寫法也讀得懂**：`@hakulex/headless` 的 `$toMarkdown` 寫的 `::: steps`（冒號後有空格、內外層一樣多冒號）、`::: warning` 這種 Banner，讀取時會自動換成上面的寫法。
+5. **註腳照 GitHub 的寫法**：`[^名稱]: 說明` 寫在哪裡都可以，讀進來會集中成文件最後的一個註腳區塊，網站也顯示在文末。說明只存純文字：`**粗體**`、連結這類格式會變成一般文字；換行和空一行分段會保留，續行要縮排四格。內文的 `[^名稱]` 沒有對應的說明時只是文字，`checkMarkdown` 會指出來；不是註腳的文字寫成 `\[^名稱]`。`documentToMarkdown` 在註腳區塊是文件最後一個區塊時寫成 GitHub 的寫法，其他情況（例如區塊在文件中間）寫成 `:::footnote-section`，裡面 `::def[說明]{ref=名稱}`，內文是 `:footnote{ref=名稱}`，一樣讀得懂。
+6. **舊的寫法也讀得懂**：`@hakulex/headless` 的 `$toMarkdown` 寫的 `::: steps`（冒號後有空格、內外層一樣多冒號）、`::: warning` 這種 Banner，讀取時會自動換成上面的寫法。
 
 ## 檢查
 
@@ -125,6 +127,7 @@ checkMarkdown('::attachment{name="a.pdf"}')
 | `misplaced` | 放錯位置，例如 `:::step` 不在 `steps` 裡 |
 | `invalid-content` | 只放文字的區塊放了其他內容 |
 | `litexml` | ```` ```litexml ```` 裡的 LiteXML 有錯（`checkXml` 的結果） |
+| `missing-footnote` | 註腳記號 `[^名稱]` 沒有 `[^名稱]: …` 的說明，`name` 是註腳的名稱 |
 
 `line`、`column` 從 1 算起，`index` 是在文字裡的位置（從 0 算起）。
 

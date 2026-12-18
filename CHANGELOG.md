@@ -4,6 +4,10 @@
 
 ## 未發布
 
+### 新增
+
+- **markdown**：讀寫 GitHub 的註腳。內文的 `[^size]` 讀成註腳，`[^size]: 說明` 不論寫在哪裡都集中成文件最後的一個註腳區塊（說明是純文字，粗體、連結等格式會變成一般文字；換行與分段保留）。以前沒開這個語法，`[^size]: 說明` 會被當成連結定義，內文的 `[^size]` 變成連到「說明」的連結。`documentToMarkdown` 在註腳區塊是文件最後一個區塊、沒有區塊 ID、名稱是字母數字時寫成 `[^size]` 與 `[^size]: 說明`，其他情況照舊寫成 `:footnote{ref=…}` 與 `:::footnote-section`，兩種都讀得懂。`checkMarkdown` 新增 `missing-footnote`：找出沒有說明的註腳記號（跳脫的 `\[^x]` 與 code 裡的不算）。
+
 ### 修正
 
 - **markdown**：`:mention` 的 `platform` 可以寫平台名稱：`github`、`x`／`twitter`、`instagram`、`youtube`、`discord`、`telegram`、`threads`、`reddit`、`bilibili`（大小寫不拘），讀進來時換成提及儲存用的平台代碼（`GH`、`TW`、`IG`…），renderer 才會連到帳號。以前寫 `platform=github` 會原樣存下，畫面只剩沒有連結的 `@名字`。README 的範例也改成 `platform=GH`，並列出全部代碼。

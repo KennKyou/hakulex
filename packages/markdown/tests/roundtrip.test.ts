@@ -96,6 +96,23 @@ inner fence
 </doc>
 `
 
+/** Footnotes, which Markdown writes as GitHub does when it can, and as directives when it can't. */
+const FOOTNOTE_XML = `<doc>
+  <p>桌機<footnote ref="size" />，手機<footnote ref="Phone" />，沒有說明的<footnote ref="nowhere" />，字面的 [^size]</p>
+  <footnote-section>
+    <def ref="early">寫在中間的註腳</def>
+  </footnote-section>
+  <p>中間<footnote ref="early" /></p>
+  <footnote-section>
+    <def ref="size">1920 × 600
+第二行
+
+# 像標題的第二段 *星號*</def>
+    <def ref="Phone">寬 750</def>
+  </footnote-section>
+</doc>
+`
+
 function roundTrip(xml: string): { markdown: string, before: string, after: string } {
   const document = deserializeFromXml(xml, registry)
   const markdown = documentToMarkdown(document)
@@ -117,6 +134,27 @@ describe('a document comes back from Markdown unchanged', () => {
     const { markdown, before, after } = roundTrip(STANDARD_XML)
     expect(after).toBe(before)
     expect(markdown).toMatchSnapshot()
+  })
+
+  it('with footnotes, as GitHub writes them when the section ends the document', () => {
+    const { markdown, before, after } = roundTrip(FOOTNOTE_XML)
+    expect(after).toBe(before)
+    expect(markdown).toBe([
+      '桌機[^size]，手機[^Phone]，沒有說明的:footnote{ref="nowhere"}，字面的 \\[^size]',
+      '',
+      ':::footnote-section',
+      '::def[寫在中間的註腳]{ref="early"}',
+      ':::',
+      '',
+      '中間:footnote{ref="early"}',
+      '',
+      '[^size]: 1920 × 600',
+      '    第二行',
+      '',
+      '    \\# 像標題的第二段 \\*星號\\*',
+      '[^Phone]: 寬 750',
+      '',
+    ].join('\n'))
   })
 
   it('as JSON too', () => {

@@ -1,10 +1,12 @@
 import type { Root } from 'mdast'
 import { directiveFromMarkdown } from 'mdast-util-directive'
 import { fromMarkdown } from 'mdast-util-from-markdown'
+import { gfmFootnoteFromMarkdown } from 'mdast-util-gfm-footnote'
 import { gfmStrikethroughFromMarkdown } from 'mdast-util-gfm-strikethrough'
 import { gfmTableFromMarkdown } from 'mdast-util-gfm-table'
 import { gfmTaskListItemFromMarkdown } from 'mdast-util-gfm-task-list-item'
 import { directive } from 'micromark-extension-directive'
+import { gfmFootnote } from 'micromark-extension-gfm-footnote'
 import { gfmStrikethrough } from 'micromark-extension-gfm-strikethrough'
 import { gfmTable } from 'micromark-extension-gfm-table'
 import { gfmTaskListItem } from 'micromark-extension-gfm-task-list-item'
@@ -74,7 +76,7 @@ export interface Parsed {
   source: string
 }
 
-/** The Markdown's syntax tree: CommonMark, GFM tables, strikethrough and task lists, and directives. */
+/** The Markdown's syntax tree: CommonMark, GFM tables, strikethrough, task lists and footnotes, and directives. */
 export function parseMarkdown(markdown: string): Parsed {
   const source = normalizeLegacyContainers(markdown)
   const tree = fromMarkdown(source, {
@@ -83,12 +85,14 @@ export function parseMarkdown(markdown: string): Parsed {
       gfmTable(),
       gfmStrikethrough(),
       gfmTaskListItem(),
+      gfmFootnote(),
     ],
     mdastExtensions: [
       directiveFromMarkdown(),
       gfmTableFromMarkdown(),
       gfmStrikethroughFromMarkdown(),
       gfmTaskListItemFromMarkdown(),
+      gfmFootnoteFromMarkdown(),
     ],
   })
   return { tree, source }

@@ -86,6 +86,17 @@ describe('markdownToDocument', () => {
       .toMatch(/^<steps><step id="[^"]+" title="一"><p>內容<\/p><\/step><\/steps><banner type="warning"><p>小心<\/p><\/banner><details summary="更多" open="false"><p>內容<\/p><\/details>$/)
   })
 
+  it('reads GitHub footnotes into one section at the end, wherever their text was written', () => {
+    expect(read('桌機[^size]，手機[^Phone]。\n\n[^size]: 1920 × 600\n    第二行\n\n    第二段 **粗體**\n\n## 下一節\n\n> 引言\n>\n> [^Phone]: 寬 750\n'))
+      .toBe('<p>桌機<footnote ref="size" />，手機<footnote ref="Phone" />。</p><h2>下一節</h2><blockquote>引言</blockquote><footnote-section><def ref="size">1920 × 600\n第二行\n\n第二段 粗體</def><def ref="Phone">寬 750</def></footnote-section>')
+  })
+
+  it('reads a footnote mark without its text as text, and the footnote directives as before', () => {
+    expect(read('沒有說明[^missing]。\n')).toBe('<p>沒有說明[^missing]。</p>')
+    expect(read('a:footnote{ref="1"}\n\n:::footnote-section\n::def[說明]{ref="1"}\n:::\n'))
+      .toBe('<p>a<footnote ref="1" /></p><footnote-section><def ref="1">說明</def></footnote-section>')
+  })
+
   it('keeps LiteXML from a litexml fence as it is', () => {
     expect(read('```litexml\n<banner type="tip"><p>提示</p></banner>\n```\n'))
       .toBe('<banner type="tip"><p>提示</p></banner>')

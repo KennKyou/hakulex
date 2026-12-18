@@ -593,6 +593,9 @@ importers:
       mdast-util-from-markdown:
         specifier: ^2.0.2
         version: 2.1.0
+      mdast-util-gfm-footnote:
+        specifier: ^2.1.0
+        version: 2.1.0
       mdast-util-gfm-strikethrough:
         specifier: ^2.0.1
         version: 2.0.1
@@ -608,6 +611,9 @@ importers:
       micromark-extension-directive:
         specifier: ^4.0.0
         version: 4.0.0
+      micromark-extension-gfm-footnote:
+        specifier: ^2.1.0
+        version: 2.1.0
       micromark-extension-gfm-strikethrough:
         specifier: ^2.1.0
         version: 2.1.0

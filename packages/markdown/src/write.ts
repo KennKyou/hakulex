@@ -1,9 +1,10 @@
 import type { XmlContent, XmlElement } from '@hakulex/litexml'
-import type { BlockContent, Blockquote, Code, List, ListItem, PhrasingContent, Root, RootContent, Table, TableCell, TableRow, Text } from 'mdast'
+import type { BlockContent, Blockquote, Code, FootnoteDefinition, List, ListItem, PhrasingContent, Root, RootContent, Table, TableCell, TableRow, Text } from 'mdast'
 import type { ContainerDirective, LeafDirective } from 'mdast-util-directive'
 import type { Handle, Options } from 'mdast-util-to-markdown'
 import { renderXml } from '@hakulex/litexml'
 import { directiveToMarkdown } from 'mdast-util-directive'
+import { gfmFootnoteToMarkdown } from 'mdast-util-gfm-footnote'
 import { gfmStrikethroughToMarkdown } from 'mdast-util-gfm-strikethrough'
 import { gfmTableToMarkdown } from 'mdast-util-gfm-table'
 import { gfmTaskListItemToMarkdown } from 'mdast-util-gfm-task-list-item'
@@ -97,7 +98,58 @@ function directiveAttributes(el: XmlElement): Record<string, string> {
   return { ...el.attrs }
 }
 
+/** A footnote's name GitHub reads in `[^…]`, as hakulex's editor writes them. */
+const FOOTNOTE_LABEL = /^[\p{L}\p{N}_-]+$/u
+
+/** Text a footnote can hold as `[^1]: …`: paragraphs apart by one blank line, no space at a line's ends. */
+function footnoteFits(text: string): boolean {
+  return text.split('\n\n').every(part => part !== '' && part.split('\n').every(line => line !== '' && line.trim() === line))
+}
+
+/**
+ * The footnote section written as GitHub's footnotes (`[^1]: …`), and the names it defines.
+ * Markdown reads those footnotes into a section at the end of the document, so only a section
+ * that is the document's last block, without an id, whose every footnote fits: anything else
+ * stays `:::footnote-section`, so it reads back the same.
+ */
+function githubFootnotes(content: Item[]): Footnotes {
+  const none: Footnotes = {
+    section: undefined,
+    refs: new Set(),
+  }
+  const last = content.filter(item => isElement(item) || (textOf(item) ?? '').trim() !== '').at(-1)
+  if (!last || !isElement(last) || last.tag !== 'footnote-section' || Object.keys(last.attrs ?? {}).length > 0)
+    return none
+  const children = last.children ?? []
+  const defs = children.filter(isElement)
+  const names = defs.map(def => (def.attrs?.ref ?? '').toLowerCase())
+  const fits = defs.length > 0
+    && children.every(child => isElement(child) || (textOf(child) ?? '').trim() === '')
+    && defs.every((def) => {
+      const ref = def.attrs?.ref ?? ''
+      const value = onlyText(def)
+      return def.tag === 'def' && attrsOnly(def, ['ref']) && FOOTNOTE_LABEL.test(ref) && value !== undefined && footnoteFits(value)
+    })
+    && new Set(names).size === names.length
+  return fits
+    ? {
+        section: last,
+        refs: new Set(defs.map(def => def.attrs!.ref!)),
+      }
+    : none
+}
+
+interface Footnotes {
+  section: XmlElement | undefined
+  refs: Set<string>
+}
+
 class Writer {
+  constructor(private footnotes: Footnotes = {
+    section: undefined,
+    refs: new Set(),
+  }) {}
+
   blocks(items: Item[]): Block[] {
     return items.flatMap(item => this.block(item))
   }
@@ -239,6 +291,12 @@ class Writer {
       case 'chat':
         return [
           this.chat(el),
+        ]
+      case 'footnote-section':
+        if (this.footnotes.section === el)
+          return this.footnoteSection(el)
+        return [
+          this.directive(el),
         ]
       default:
         return [
@@ -414,6 +472,24 @@ class Writer {
     return table
   }
 
+  /** `[^1]: text`, one for each footnote; a blank line in the text starts another paragraph. */
+  private footnoteSection(el: XmlElement): Block[] {
+    return (el.children ?? []).filter(isElement).map((def): FootnoteDefinition => {
+      const ref = def.attrs?.ref ?? ''
+      return {
+        type: 'footnoteDefinition',
+        identifier: ref.toLowerCase(),
+        label: ref,
+        children: (onlyText(def) ?? '').split('\n\n').map(part => ({
+          type: 'paragraph',
+          children: [
+            text(part),
+          ],
+        })),
+      }
+    })
+  }
+
   /** Participants and messages go directly in the chat; LiteXML groups them. */
   private chat(el: XmlElement): Block {
     const groups = (el.children ?? []).filter(isElement)
@@ -581,6 +657,19 @@ class Writer {
           ]
         }
         break
+      case 'footnote': {
+        const ref = el.attrs?.ref ?? ''
+        if (attrsOnly(el, ['ref']) && children.length === 0 && this.footnotes.refs.has(ref)) {
+          return [
+            {
+              type: 'footnoteReference',
+              identifier: ref.toLowerCase(),
+              label: ref,
+            },
+          ]
+        }
+        break
+      }
     }
     return [
       {
@@ -630,11 +719,16 @@ const OPTIONS: Options = {
     gfmTableToMarkdown({ stringLength: displayWidth }),
     gfmStrikethroughToMarkdown(),
     gfmTaskListItemToMarkdown(),
+    gfmFootnoteToMarkdown(),
   ],
   handlers: { text: writeText, link: writeLink, image: writeImage },
   // Lines of a block such as a poll's options or a chat's messages stay together.
   join: [
     (left, right) => left.type === 'leafDirective' && right.type === 'leafDirective'
+      ? 0
+      : undefined,
+    // So do footnotes, as GitHub lists them.
+    (left, right) => left.type === 'footnoteDefinition' && right.type === 'footnoteDefinition'
       ? 0
       : undefined,
   ],
@@ -644,7 +738,7 @@ const OPTIONS: Options = {
 export function fromLitexml(content: XmlContent[]): string {
   const root: Root = {
     type: 'root',
-    children: new Writer().blocks(content),
+    children: new Writer(githubFootnotes(content)).blocks(content),
   }
   return toMarkdown(root, OPTIONS)
 }
