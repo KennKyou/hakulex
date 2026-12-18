@@ -1,4 +1,4 @@
-import type { BlockContent, Code, Definition, DefinitionContent, Heading, List, ListItem, Nodes, Paragraph, PhrasingContent, Root, RootContent, Table } from 'mdast'
+import type { BlockContent, Code, Definition, DefinitionContent, FootnoteDefinition, Heading, List, ListItem, Nodes, Paragraph, PhrasingContent, Root, RootContent, Table } from 'mdast'
 import type { ContainerDirective, LeafDirective, TextDirective } from 'mdast-util-directive'
 import { GITHUB_ALERTS, INLINE_TAGS, LEGACY_BANNERS, mentionPlatform, TEXT_TAGS } from './vocabulary'
 
@@ -8,7 +8,8 @@ import { GITHUB_ALERTS, INLINE_TAGS, LEGACY_BANNERS, mentionPlatform, TEXT_TAGS 
  * `checkMarkdown` is what reports it.
  */
 export function toLitexml(tree: Root, source: string): string {
-  return `<doc>${new Reader(tree, source).blocks(tree.children)}</doc>`
+  const reader = new Reader(tree, source)
+  return `<doc>${reader.blocks(tree.children)}${reader.footnotes()}</doc>`
 }
 
 const ESCAPES: Record<string, string> = {
@@ -75,17 +76,37 @@ function onlyImages(paragraph: Paragraph): boolean {
     && paragraph.children.every(child => child.type === 'image' || (child.type === 'text' && child.value.trim() === ''))
 }
 
+/** A footnote's text: Hakulex keeps it as plain text, its paragraphs apart by a blank line. */
+function footnoteText(node: FootnoteDefinition): string {
+  return node.children.map(plainText).join('\n\n')
+}
+
 class Reader {
   private definitions = new Map<string, Definition>()
+  private footnoteDefinitions: FootnoteDefinition[] = []
 
   constructor(tree: Root, private source: string) {
     const visit = (node: Nodes) => {
       if (node.type === 'definition')
         this.definitions.set(node.identifier, node)
+      if (node.type === 'footnoteDefinition' && !this.footnoteDefinitions.some(known => known.identifier === node.identifier))
+        this.footnoteDefinitions.push(node)
       if ('children' in node)
         (node.children as Nodes[]).forEach(visit)
     }
     visit(tree)
+  }
+
+  /**
+   * GitHub's footnotes (`[^1]: …`), wherever they were written, as one section at the end of the
+   * document, where GitHub shows them too.
+   */
+  footnotes(): string {
+    if (this.footnoteDefinitions.length === 0)
+      return ''
+    return element('footnote-section', {}, this.footnoteDefinitions
+      .map(node => element('def', { ref: node.label ?? node.identifier }, escape(footnoteText(node))))
+      .join(''))
   }
 
   private sourceOf(node: Nodes): string {
@@ -122,6 +143,7 @@ class Reader {
       case 'html':
         return element('p', {}, escape(node.value))
       case 'definition':
+      case 'footnoteDefinition':
         return ''
       default:
         return 'children' in node
@@ -168,6 +190,7 @@ class Reader {
   /** A quote holds text, not blocks: its paragraphs become lines. */
   private quoteContent(children: (BlockContent | DefinitionContent)[]): string {
     return children
+      .filter(child => child.type !== 'definition' && child.type !== 'footnoteDefinition')
       .map(child => child.type === 'paragraph'
         ? this.inlines(child.children)
         : escape(plainText(child)))
@@ -327,6 +350,8 @@ class Reader {
           attrs.platform = mentionPlatform(attrs.platform)
         return element(name, attrs, this.inlines(node.children))
       }
+      case 'footnoteReference':
+        return element('footnote', { ref: node.label ?? node.identifier })
       case 'html':
         return escape(node.value)
       default:

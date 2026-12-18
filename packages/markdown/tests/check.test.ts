@@ -85,6 +85,18 @@ describe('checkMarkdown', () => {
     ])
   })
 
+  it('reports a footnote mark that has no text', () => {
+    expect(kinds('有說明[^size]，沒說明[^missing]。\n\n| a |\n| - |\n| [^cell] |\n\n[^size]: 1920 × 600\n')).toEqual([
+      ['missing-footnote', 'missing', 1, 15],
+      ['missing-footnote', 'cell', 5, 3],
+    ])
+    expect(checkMarkdown('沒說明[^missing]。\n')[0].message).toContain('[^missing]: …')
+  })
+
+  it('leaves escaped marks, code and character classes in code alone', () => {
+    expect(checkMarkdown('寫成 \\[^1] 的文字，`[^a-z]`。\n\n```\n[^x]\n```\n')).toEqual([])
+  })
+
   it('leaves colons in prose alone', () => {
     expect(checkMarkdown('時間 10:30，網址 https://example.com，note:Click，:unknown[x]\n')).toEqual([])
   })

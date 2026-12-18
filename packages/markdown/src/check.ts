@@ -12,9 +12,10 @@ export interface MarkdownProblem {
    * block has as many colons as the one around it. `missing-attribute`: a block without an
    * attribute it needs. `misplaced`: a block outside the block it belongs in. `invalid-content`:
    * what a block holds can't be read as that block. `litexml`: a problem in a ```` ```litexml ````
-   * fence, as `checkXml` reports it.
+   * fence, as `checkXml` reports it. `missing-footnote`: a footnote mark (`[^1]`) with no
+   * `[^1]: …` line giving its text, so it reads as plain text.
    */
-  kind: 'unknown-block' | 'unclosed' | 'stray-fence' | 'missing-attribute' | 'misplaced' | 'invalid-content' | 'litexml'
+  kind: 'unknown-block' | 'unclosed' | 'stray-fence' | 'missing-attribute' | 'misplaced' | 'invalid-content' | 'litexml' | 'missing-footnote'
   /** One sentence, written so that whoever wrote the Markdown can fix it. */
   message: string
   /** The block's name, when the problem is about one. */
@@ -28,6 +29,9 @@ export interface MarkdownProblem {
 }
 
 const STRAY_FENCE = /^\s*:{3,}\s*$/
+
+/** A footnote mark left as text, not escaped: its footnote has no `[^…]: …` line. */
+const FOOTNOTE_MARK = /(?<!\\)\[\^([^\s\]\\]+)\]/g
 
 type Directive = ContainerDirective | LeafDirective
 
@@ -95,6 +99,21 @@ export function findProblems(tree: Root, source: string, original: string, regis
           })
         }
         offset += line.length + 1
+      }
+    }
+
+    if (node.type === 'text') {
+      const start = node.position?.start.offset
+      const end = node.position?.end.offset
+      if (start !== undefined && end !== undefined) {
+        for (const match of source.slice(start, end).matchAll(FOOTNOTE_MARK)) {
+          problems.push({
+            kind: 'missing-footnote',
+            message: `${match[0]} has no footnote text. Add a line "${match[0]}: …" for it, or write \\${match[0]} if it is not a footnote.`,
+            name: match[1],
+            ...at(start + match.index),
+          })
+        }
       }
     }
 
